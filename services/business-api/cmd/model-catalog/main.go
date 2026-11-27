@@ -16,6 +16,10 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 )
 
+// rootMarker 是仓库根目录的定位标记。公开候选不包含 docs/aegis 私有规划文件，
+// 因此使用随仓库发布的根 LICENSE 作为标记，避免 CLI 在公开克隆中无法定位仓库根。
+const rootMarker = "LICENSE"
+
 const relativeChecklist = "docs/aegis/specs/2026-07-18-model-admission-checklist.yaml"
 
 func main() {
@@ -96,7 +100,7 @@ func findRepoRoot() (string, error) {
 		return "", fmt.Errorf("读取当前目录: %w", err)
 	}
 	for {
-		candidate := filepath.Join(current, filepath.FromSlash(relativeChecklist))
+		candidate := filepath.Join(current, rootMarker)
 		if info, statErr := os.Stat(candidate); statErr == nil && !info.IsDir() {
 			return current, nil
 		}
