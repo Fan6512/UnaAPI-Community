@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/referral"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
-	walletrepo "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
+	walletrepo "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
 	_ "github.com/go-sql-driver/mysql"
 )
 

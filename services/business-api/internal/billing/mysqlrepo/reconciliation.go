@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/reconciliation"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/reconciliation"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
 )
 
 func (r *Repository) LocalFindings(ctx context.Context, staleBefore time.Time, limit int) ([]reconciliation.Finding, error) {

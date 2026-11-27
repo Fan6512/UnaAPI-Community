@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
 )
 
 type recordingStore struct {

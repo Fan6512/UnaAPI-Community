@@ -13,7 +13,7 @@ import (
 	"regexp"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/prelaunchreset"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/prelaunchreset"
 )
 
 // The real approval key must be installed by a separately reviewed source change.

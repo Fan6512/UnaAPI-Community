@@ -12,12 +12,12 @@ import (
 	"syscall"
 	"time"
 
-	authmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/auth/mysqlrepo"
-	billingmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/billing/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/reconciliation"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/imageapi"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
-	riskmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/risk/mysqlrepo"
+	authmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth/mysqlrepo"
+	billingmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/reconciliation"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/imageapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
+	riskmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/risk/mysqlrepo"
 )
 
 func main() {

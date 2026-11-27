@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/apikey"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey"
 	mysqlDriver "github.com/go-sql-driver/mysql"
 )
 

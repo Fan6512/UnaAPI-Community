@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/secretbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/secretbox"
 )
 
 const testActorID = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"

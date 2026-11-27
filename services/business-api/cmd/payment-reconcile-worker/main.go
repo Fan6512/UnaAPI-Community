@@ -13,10 +13,10 @@ import (
 	"syscall"
 	"time"
 
-	authmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/auth/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	paymentmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/payment/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment/youqian"
+	authmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	paymentmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment/youqian"
 )
 
 func main() {

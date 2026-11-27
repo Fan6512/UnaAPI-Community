@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/referral"
-	referralrepo "github.com/Fan6512/UnaAPI/services/business-api/internal/referral/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral"
+	referralrepo "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral/mysqlrepo"
 	_ "github.com/go-sql-driver/mysql"
 )
 

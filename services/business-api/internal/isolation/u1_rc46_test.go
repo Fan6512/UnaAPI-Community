@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
 )
 
 // 真实隔离 Fork + Redis 验证缓存预热后的停用，不访问外部模型或持久业务库。

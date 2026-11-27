@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
-	authmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/auth/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/useradmin"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/usercache"
-	usermysql "github.com/Fan6512/UnaAPI/services/business-api/internal/usercache/mysqlrepo"
-	userredis "github.com/Fan6512/UnaAPI/services/business-api/internal/usercache/redisrepo"
+	authmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/useradmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/usercache"
+	usermysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/usercache/mysqlrepo"
+	userredis "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/usercache/redisrepo"
 	"github.com/redis/go-redis/v9"
 )
 

@@ -10,9 +10,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/channeladmin"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/secretbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/channeladmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/secretbox"
 )
 
 type routingTestResolver struct{}

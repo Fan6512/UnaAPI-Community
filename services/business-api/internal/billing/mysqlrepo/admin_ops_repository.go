@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/adminops"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/adminops"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 func (r *Repository) ListAdminRequests(ctx context.Context, q adminops.RequestQuery) (adminops.RequestPage, error) {

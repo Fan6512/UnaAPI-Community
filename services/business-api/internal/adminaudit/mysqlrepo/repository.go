@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/adminaudit"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/adminaudit"
 )
 
 type Repository struct{ db *sql.DB }

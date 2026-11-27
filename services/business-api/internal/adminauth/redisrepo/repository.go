@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/adminauth"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/adminauth"
 	"github.com/redis/go-redis/v9"
 )
 

@@ -8,7 +8,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 func TestP22OldForkAckCannotProveExecutionPause(t *testing.T) {

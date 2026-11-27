@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
-	walletmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
+	walletmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
 )
 
 type Repository struct {

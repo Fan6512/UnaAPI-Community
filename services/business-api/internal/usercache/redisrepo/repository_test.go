@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/usercache"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/usercache"
 	"github.com/alicebob/miniredis/v2"
 	"github.com/redis/go-redis/v9"
 )

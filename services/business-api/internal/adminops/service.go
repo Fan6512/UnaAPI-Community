@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 const maxWindow = 31 * 24 * time.Hour

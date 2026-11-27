@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/auth"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth"
 )
 
 func openWeChatClient() auth.WeChatClient {

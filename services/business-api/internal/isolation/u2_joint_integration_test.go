@@ -20,17 +20,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/channelmirror"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest"
-	ingestmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest/mysqlrepo"
-	billingmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/billing/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/channeladmin"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/secretbox"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
-	walletmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/channelmirror"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest"
+	ingestmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest/mysqlrepo"
+	billingmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/channeladmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/secretbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
+	walletmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
 )
 
 // U2 复用真实批量、准入、Mirror 与账务 owner；不修改已有 P1 断言。

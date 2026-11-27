@@ -67,7 +67,7 @@ function goTestLog(entry, { testAction = "pass", packageAction = "pass", testNam
   return lines.map((line) => JSON.stringify(line)).join("\n") + "\n";
 }
 
-const MODULE = "github.com/Fan6512/UnaAPI/services/business-api";
+const MODULE = "github.com/Fan6512/UnaAPI-Community/services/business-api";
 
 function writeRun(dir, entry, { exitCode = 0, log = goTestLog(entry, { pkg: `${MODULE}/${entry.package}` }) } = {}) {
   writeFileSync(path.join(dir, `${slugFor(entry)}.exit`), `${exitCode}\n`);
@@ -115,7 +115,7 @@ test("限流用例登记 integration build tag，其余用例不额外加 tag", 
 test("PASS：go test -json 的完整模块路径能匹配模块相对登记包", () => {
   const entry = entryFor("internal/ratelimit::TestFixedWindowRealRedis");
   const log = goTestLog(entry, {
-    pkg: "github.com/Fan6512/UnaAPI/services/business-api/internal/ratelimit",
+    pkg: "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/ratelimit",
   });
   const result = evaluate(entry, log, 0);
   assert.equal(result.ok, true, result.errors.join("; "));

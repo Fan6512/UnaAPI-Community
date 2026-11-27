@@ -19,7 +19,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 	mysqlDriver "github.com/go-sql-driver/mysql"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/prelaunchreset"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/prelaunchreset"
 )
 
 func TestControlledRebuildMySQL84Matrix(t *testing.T) {

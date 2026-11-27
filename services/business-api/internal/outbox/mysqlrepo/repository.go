@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
 )
 
 // ErrLockLost 是 outbox.ErrLockLost 的别名：两种 Store 必须返回同一错误语义。

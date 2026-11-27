@@ -16,8 +16,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	paymentmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/payment/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	paymentmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment/mysqlrepo"
 )
 
 // 使用实际迁移命令验证最终发布顺序，不复制迁移执行器逻辑。

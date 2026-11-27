@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest"
-	ingestmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest"
+	ingestmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
 )
 
 func verifyABRealForkEmptySource(t *testing.T, ctx context.Context, businessDB, forkDB *sql.DB, baseURL, credential string) {

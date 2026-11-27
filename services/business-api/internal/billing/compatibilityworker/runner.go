@@ -7,7 +7,7 @@ import (
 	"math/rand"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 // Verifier 执行受控 canary；它必须自行产出脱敏证据引用，不得返回原始凭据或响应正文。

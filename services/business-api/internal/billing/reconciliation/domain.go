@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest"
 )
 
 type Severity string

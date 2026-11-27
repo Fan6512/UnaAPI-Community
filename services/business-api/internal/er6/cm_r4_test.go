@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox/mysqlrepo"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/channelmirror"
-	billingmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/billing/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/channeladmin"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/secretbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/channelmirror"
+	billingmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/channeladmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/secretbox"
 )
 
 func cmR4Event(t *testing.T, db *sql.DB, mid string, version uint64) outbox.Event {

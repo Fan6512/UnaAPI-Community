@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 const compatibilityColumns = "id,model,channel_id,adapter_protocol,capability_class,request_type,billing_unit,log_schema_version,state,evidence_ref,reason,created_at,updated_at"

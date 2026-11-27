@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/apikey"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey"
 )
 
 func TestGetProvisionOutboxStatusReadsExecutionOwner(t *testing.T) {

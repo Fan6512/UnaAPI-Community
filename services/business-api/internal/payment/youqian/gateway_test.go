@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
 )
 
 func testConfig() Config {

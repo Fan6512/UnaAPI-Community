@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/reconciliation"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/risk"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/reconciliation"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/risk"
 )
 
 type auditRecorder interface {

@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/apikey"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/auth"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/captcha"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/captcha"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
 	"github.com/gin-gonic/gin"
 )
 

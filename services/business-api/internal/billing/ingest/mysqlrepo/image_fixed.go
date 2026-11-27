@@ -5,9 +5,9 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest"
-	billingmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/billing/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest"
+	billingmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/mysqlrepo"
 	"reflect"
 	"time"
 )

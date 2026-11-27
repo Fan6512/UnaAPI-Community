@@ -7,7 +7,7 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 var stableTokenIDPattern = regexp.MustCompile(`^[1-9][0-9]{0,63}$`)

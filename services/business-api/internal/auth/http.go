@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/captcha"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/risk"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/captcha"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/risk"
 	"github.com/gin-gonic/gin"
 )
 

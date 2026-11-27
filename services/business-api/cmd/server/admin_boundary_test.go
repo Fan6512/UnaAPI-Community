@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/adminauth"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/referral"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/risk"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/secretbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/adminauth"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/risk"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/secretbox"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 )

@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./una-light.css";
 
-// 自托管字体（OFL 1.1，来源与哈希见 .ai/evidence/2026-08-29-selfhosted-fonts-provenance.md）
+// 自托管字体（OFL 1.1，来源与哈希见 仓库内字体资源说明）
 const inter = localFont({
   src: "./fonts/inter-var-latin.woff2",
   variable: "--font-inter",

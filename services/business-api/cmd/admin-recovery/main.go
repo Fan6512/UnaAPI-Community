@@ -9,9 +9,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/adminauth"
-	adminmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/adminauth/mysqlrepo"
-	authmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/auth/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/adminauth"
+	adminmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/adminauth/mysqlrepo"
+	authmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth/mysqlrepo"
 	"golang.org/x/crypto/bcrypt"
 )
 

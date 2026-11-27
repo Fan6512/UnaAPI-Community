@@ -3,7 +3,7 @@ package mysqlrepo
 import (
 	"context"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
 )
 
 // ScanUncredited keyset-pages all ages: provider QR codes do not expire locally.

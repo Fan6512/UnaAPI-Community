@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	adminmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/adminauth/mysqlrepo"
-	authmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/auth/mysqlrepo"
+	adminmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/adminauth/mysqlrepo"
+	authmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth/mysqlrepo"
 	"golang.org/x/crypto/bcrypt"
 )
 

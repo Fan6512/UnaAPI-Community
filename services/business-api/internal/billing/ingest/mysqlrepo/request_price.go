@@ -8,10 +8,10 @@ import (
 	"reflect"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/imageapi"
-	walletmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/imageapi"
+	walletmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
 )
 
 type appliedPriceOperation struct {

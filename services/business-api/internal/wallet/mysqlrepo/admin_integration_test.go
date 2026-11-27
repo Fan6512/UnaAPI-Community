@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
 )
 
 func TestAdminWalletAdjustmentMySQLAtomicity(t *testing.T) {

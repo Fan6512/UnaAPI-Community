@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/auth/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth/mysqlrepo"
 )
 
 func main() {

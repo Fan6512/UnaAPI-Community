@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 	mysqlDriver "github.com/go-sql-driver/mysql"
 )
 

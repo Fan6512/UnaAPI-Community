@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
 )
 
 func TestCursorResumesAfterDeadlineWithoutStarvingTail(t *testing.T) {

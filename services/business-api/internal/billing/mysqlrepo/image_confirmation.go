@@ -7,8 +7,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/channeladmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/channeladmin"
 )
 
 func (r *Repository) ConfirmImageCandidate(ctx context.Context, actor channeladmin.Actor, mappingID string, input channeladmin.ImageConfirmation, key, hash string, now time.Time) (channeladmin.MappingView, error) {

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
 )
 
 const EventTypeStatusChanged = "user.status.changed"

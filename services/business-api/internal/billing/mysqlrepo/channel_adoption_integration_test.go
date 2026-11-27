@@ -16,12 +16,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/channelmirror"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/channeladmin"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/secretbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/channelmirror"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/channeladmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/secretbox"
 	mysqlDriver "github.com/go-sql-driver/mysql"
 )
 

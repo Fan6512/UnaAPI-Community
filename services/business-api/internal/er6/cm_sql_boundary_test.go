@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	billingmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/billing/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/channeladmin"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/secretbox"
+	billingmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/channeladmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/secretbox"
 	mysqlDriver "github.com/go-sql-driver/mysql"
 )
 

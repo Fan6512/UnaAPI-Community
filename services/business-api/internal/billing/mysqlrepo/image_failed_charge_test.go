@@ -17,14 +17,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest"
-	ingestmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/reconciliation"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/imageapi"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
-	walletmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest"
+	ingestmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/reconciliation"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/imageapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
+	walletmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
 	"github.com/go-sql-driver/mysql"
 )
 

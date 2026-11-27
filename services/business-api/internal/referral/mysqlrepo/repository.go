@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/referral"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral"
 	mysqlDriver "github.com/go-sql-driver/mysql"
 )
 

@@ -10,7 +10,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/useradmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/useradmin"
 )
 
 const adminUserColumns = "id,email,role,status,provisioning_status,token_version,gateway_state_version,created_at,email_verified_at"

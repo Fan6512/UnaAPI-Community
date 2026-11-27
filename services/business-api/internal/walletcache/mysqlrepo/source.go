@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/walletcache"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/walletcache"
 )
 
 type Source struct{ db *sql.DB }

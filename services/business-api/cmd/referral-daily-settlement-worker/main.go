@@ -12,9 +12,9 @@ import (
 	"syscall"
 	"time"
 
-	authmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/auth/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/referral"
-	referralmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/referral/mysqlrepo"
+	authmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral"
+	referralmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral/mysqlrepo"
 )
 
 func main() {

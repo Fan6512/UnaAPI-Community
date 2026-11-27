@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/secretbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/secretbox"
 )
 
 const EventTypeRequested = "billing.channel_mirror.requested"

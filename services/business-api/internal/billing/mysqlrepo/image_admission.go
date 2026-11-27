@@ -3,7 +3,7 @@ package mysqlrepo
 import (
 	"context"
 	"database/sql"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 	"time"
 )
 

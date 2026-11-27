@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/referral"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral"
 )
 
 // Requires an isolated MySQL8 database with the original migrations applied.

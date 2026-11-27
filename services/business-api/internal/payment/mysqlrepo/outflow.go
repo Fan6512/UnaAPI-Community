@@ -7,9 +7,9 @@ import (
 	"errors"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
-	walletrepo "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
+	walletrepo "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
 )
 
 const outflowSelect = "SELECT id,user_id,kind,COALESCE(order_id,''),CAST(amount AS CHAR),sources,COALESCE(payment_method,''),COALESCE(payment_channel,''),COALESCE(payment_order_no,''),COALESCE(payment_transaction_id,''),status,freeze_transaction_id,created_at,updated_at FROM payment_outflows WHERE id=?"

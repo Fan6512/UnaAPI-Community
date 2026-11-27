@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/apikey"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/apikey/delivery"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey/delivery"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
 	"golang.org/x/crypto/bcrypt"
 )
 

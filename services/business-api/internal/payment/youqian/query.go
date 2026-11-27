@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
 )
 
 const queryURL = "https://mgt.cardinfo.com.cn/api/openapi/mch/queryOrder"

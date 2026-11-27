@@ -4,7 +4,7 @@ import (
  "context"
  "database/sql"
  "errors"
- "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
+ "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
 )
 
 // Wallet is always locked first. Order rows are then locked by credit time/ID,

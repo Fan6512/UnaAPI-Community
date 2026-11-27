@@ -7,10 +7,10 @@ import (
 	"fmt"
 	"reflect"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/imageapi"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
-	walletmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/imageapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
+	walletmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
 )
 
 // SettleReservedImage makes the persisted reservation the sole debit owner for

@@ -13,8 +13,8 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest"
 )
 
 // 恢复调用必须指定原始脱敏事实的完整哈希；死信时间保留为审计证据。

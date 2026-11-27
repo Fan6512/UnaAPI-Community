@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/taskadmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/taskadmin"
 )
 
 type Repository struct{ db *sql.DB }

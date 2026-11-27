@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/risk"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/risk"
 )
 
 const adminEventColumns = `id,user_id,api_key_id,COALESCE(request_id,''),event_type,risk_level,rule_id,detail,action_taken,status,version,assigned_to,resolved_by,resolved_at,resolution,COALESCE(ip,''),COALESCE(user_agent_hash,''),created_at`

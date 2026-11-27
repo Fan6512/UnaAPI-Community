@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/risk"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/risk"
 )
 
 type Repository struct{ db *sql.DB }

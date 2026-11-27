@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment/youqian"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/rechargecode"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment/youqian"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/rechargecode"
 )
 
 func TestReconcileMySQLCodeAndRechargeAfterRestart(t *testing.T) {

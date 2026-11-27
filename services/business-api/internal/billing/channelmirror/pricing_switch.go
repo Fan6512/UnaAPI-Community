@@ -3,8 +3,8 @@ package channelmirror
 import (
 	"context"
 	"encoding/json"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
 )
 
 const PriceSwitchEvent = "billing.pricing_switch.advance"

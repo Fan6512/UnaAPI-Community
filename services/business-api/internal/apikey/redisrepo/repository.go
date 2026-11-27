@@ -8,7 +8,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/apikey"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey"
 	"github.com/redis/go-redis/v9"
 )
 

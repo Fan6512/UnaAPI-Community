@@ -3,7 +3,7 @@ package mysqlrepo
 import (
 	"context"
 	"database/sql"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 // 所有低层写入口参与同一模型 owner；不能借导入或未同步的 Serving=false 绕过执行暂停。

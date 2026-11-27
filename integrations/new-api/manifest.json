@@ -26,8 +26,8 @@
     "source_offer_required": true
   },
   "verification": {
-    "candidate_evidence": ".ai/evidence/2026-11-24-img-002-pr-d/results/verification.json",
-    "materialize_evidence": ".ai/evidence/2026-11-24-img-002-pr-d/results/verification.json",
+    "candidate_evidence": "NOT_PUBLIC: internal image-fork E2E receipt is excluded from this community candidate; reproduce via deploy/business-initial/build-candidate.py and scripts/ci gates",
+    "materialize_evidence": "NOT_PUBLIC: superseded by candidate_evidence; never recorded as a public PASS",
     "production_release": "NOT_AUTHORIZED;NOT_DEPLOYED",
     "remote_main": "NOT_ASSUMED;FIXED_UPSTREAM_ONLY"
   },

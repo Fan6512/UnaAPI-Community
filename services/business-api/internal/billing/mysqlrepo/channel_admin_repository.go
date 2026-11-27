@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/channeladmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/channeladmin"
 )
 
 const channelColumns = `c.id,c.name,c.provider,c.adapter_type,c.base_url,COALESCE(c.region,''),c.settings,c.default_priority,c.default_weight,c.status,c.desired_version,c.synced_version,c.created_by,c.created_at,c.updated_at,

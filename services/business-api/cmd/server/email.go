@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/auth"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth"
 )
 
 func openMailer() (auth.Mailer, error) {

@@ -10,9 +10,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/channelmirror"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/channeladmin"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/newapi"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/channelmirror"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/channeladmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/newapi"
 )
 
 var legacySchemaName = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_]{0,63}$`)

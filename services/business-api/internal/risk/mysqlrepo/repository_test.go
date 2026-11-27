@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/risk"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/risk"
 )
 
 func TestActiveRulesReadsLatestValidatedVersions(t *testing.T) {

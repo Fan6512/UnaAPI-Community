@@ -9,9 +9,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/referral"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
-	walletrepo "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/referral"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
+	walletrepo "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
 )
 
 // EligibleBasis 聚合成功消费流水中已经固化的日结基数。

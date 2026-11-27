@@ -1,6 +1,6 @@
 package ingest
 
-import "github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+import "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 
 func BuildFixedImageRequestLog(id string, row ParsedRow, a Attribution, f billing.FixedImageSnapshot) (billing.RequestLog, error) {
 	d := f.Decide(row.Raw.ImageFacts, row.Raw.Status, row.Raw.RequestPath)

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
 	base "github.com/go-pay/gopay"
 	wechat "github.com/go-pay/gopay/wechat/v3"
 )

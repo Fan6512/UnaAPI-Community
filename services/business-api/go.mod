@@ -1,4 +1,4 @@
-module github.com/Fan6512/UnaAPI/services/business-api
+module github.com/Fan6512/UnaAPI-Community/services/business-api
 
 go 1.25.0
 

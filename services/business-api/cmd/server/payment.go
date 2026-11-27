@@ -6,9 +6,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	paymentgopay "github.com/Fan6512/UnaAPI/services/business-api/internal/payment/gopay"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment/youqian"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	paymentgopay "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment/gopay"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment/youqian"
 )
 
 func openPaymentGateways(production bool) ([]payment.Gateway, map[payment.PaymentMethod]string, error) {

@@ -28,10 +28,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	paymentmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/payment/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment/youqian"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/rechargecode"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	paymentmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment/youqian"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/rechargecode"
 )
 
 func TestPaymentWorkerProcessSignedQueryRecovery(t *testing.T) {

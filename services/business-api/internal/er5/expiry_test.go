@@ -17,13 +17,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
-	outboxmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/outbox/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
-	walletmysql "github.com/Fan6512/UnaAPI/services/business-api/internal/wallet/mysqlrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/walletcache"
-	cachemysql "github.com/Fan6512/UnaAPI/services/business-api/internal/walletcache/mysqlrepo"
-	cacheredis "github.com/Fan6512/UnaAPI/services/business-api/internal/walletcache/redisrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
+	outboxmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
+	walletmysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet/mysqlrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/walletcache"
+	cachemysql "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/walletcache/mysqlrepo"
+	cacheredis "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/walletcache/redisrepo"
 	"github.com/redis/go-redis/v9"
 )
 

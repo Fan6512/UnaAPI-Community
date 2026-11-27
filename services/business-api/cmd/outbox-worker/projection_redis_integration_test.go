@@ -8,13 +8,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/apikey"
-	keyredis "github.com/Fan6512/UnaAPI/services/business-api/internal/apikey/redisrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/gatewaycache"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/usercache"
-	userredis "github.com/Fan6512/UnaAPI/services/business-api/internal/usercache/redisrepo"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/walletcache"
-	walletredis "github.com/Fan6512/UnaAPI/services/business-api/internal/walletcache/redisrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey"
+	keyredis "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey/redisrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/gatewaycache"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/usercache"
+	userredis "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/usercache/redisrepo"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/walletcache"
+	walletredis "github.com/Fan6512/UnaAPI-Community/services/business-api/internal/walletcache/redisrepo"
 	"github.com/redis/go-redis/v9"
 )
 

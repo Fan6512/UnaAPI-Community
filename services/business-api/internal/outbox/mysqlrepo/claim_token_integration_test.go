@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/outbox"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/outbox"
 )
 
 // TestClaimTokenFencesSameWorkerAfterReclaimMySQL8 是 P7-4 的真实 MySQL 8.4 验收用例。

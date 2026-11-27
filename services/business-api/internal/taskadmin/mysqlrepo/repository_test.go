@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/taskadmin"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/taskadmin"
 )
 
 // taskAdminColumns 是管理端可见列的固定期望值：不含 locked_by（ClaimToken）。

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/apikey"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/apikey"
 )
 
 const RecoveryExpiredErrorCode = "NEWAPI_RECOVERY_EXPIRED"

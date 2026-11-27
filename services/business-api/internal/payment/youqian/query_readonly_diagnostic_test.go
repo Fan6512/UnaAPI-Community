@@ -17,7 +17,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
 )
 
 var readonlyQueryProbe = flag.Bool("youqian-readonly-probe", false, "One explicitly authorized provider query; no service or settlement calls")

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 type verifierFunc func(context.Context, billing.CompatibilityCheck) (string, error)

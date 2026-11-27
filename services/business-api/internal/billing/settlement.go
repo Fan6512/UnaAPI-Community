@@ -9,7 +9,7 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/wallet"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/wallet"
 )
 
 // ErrSettlementInsufficientBalance 表示普通余额不足，日志保留未结算且不允许透支。

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/risk"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/risk"
 	_ "github.com/go-sql-driver/mysql"
 )
 

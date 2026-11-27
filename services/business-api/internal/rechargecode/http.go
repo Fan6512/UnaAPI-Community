@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/auth"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
 	"github.com/gin-gonic/gin"
 )
 

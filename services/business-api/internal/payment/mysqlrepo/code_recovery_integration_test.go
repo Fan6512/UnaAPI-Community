@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/payment"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/rechargecode"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/payment"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/rechargecode"
 )
 
 func TestCommittedCodeRecoveryMySQL(t *testing.T) {

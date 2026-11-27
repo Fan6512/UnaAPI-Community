@@ -2,7 +2,7 @@ package wallet
 
 import (
 	"errors"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/auth"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/auth"
 	"github.com/gin-gonic/gin"
 	"net/http"
 	"strconv"

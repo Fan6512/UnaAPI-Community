@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 func BuildRequestLog(id string, row ParsedRow, attribution Attribution, catalog CatalogSnapshot) (billing.RequestLog, error) {

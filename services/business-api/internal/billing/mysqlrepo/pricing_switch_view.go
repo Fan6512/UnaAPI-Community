@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing"
 )
 
 func (r *Repository) pricingSwitchView(ctx context.Context, value billing.VersionedModelPricing) (billing.VersionedModelPricing, error) {

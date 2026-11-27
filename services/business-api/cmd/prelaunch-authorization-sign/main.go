@@ -15,7 +15,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/prelaunchreset"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/prelaunchreset"
 )
 
 func main() {

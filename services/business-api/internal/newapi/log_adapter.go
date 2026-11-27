@@ -3,7 +3,7 @@ package newapi
 import (
 	"context"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/billing/ingest"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/billing/ingest"
 )
 
 // BillingLogAdapter 是内部只读计费日志边界；实现不得使用管理员 session cookie。

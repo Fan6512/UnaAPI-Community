@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/Fan6512/UnaAPI/services/business-api/internal/adminauth"
+	"github.com/Fan6512/UnaAPI-Community/services/business-api/internal/adminauth"
 )
 
 func (r *Repository) ListPermissions(ctx context.Context, adminID string) ([]adminauth.PermissionGrant, error) {
