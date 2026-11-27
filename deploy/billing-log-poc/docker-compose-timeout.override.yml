@@ -1,0 +1,17 @@
+# Opt-in fault-injection overlay. It is never loaded by the normal log PoC.
+services:
+  slow-upstream:
+    image: ${SLOW_UPSTREAM_IMAGE:?set SLOW_UPSTREAM_IMAGE to an isolated Go image}
+    command: ["go", "run", "/app/slow-upstream.go"]
+    volumes:
+      - ./slow-upstream.go:/app/slow-upstream.go:ro
+    networks: [poc]
+
+  fake-upstream:
+    volumes:
+      - ./fake-upstream-timeout.conf:/etc/nginx/conf.d/default.conf:ro
+
+  newapi:
+    environment:
+      RELAY_TIMEOUT: "1"
+      SYNC_FREQUENCY: "1"

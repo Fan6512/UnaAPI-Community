@@ -1,0 +1,19 @@
+ARG GO_IMAGE
+ARG RUNTIME_IMAGE
+
+FROM ${GO_IMAGE} AS builder
+ARG GOPROXY
+ARG GOSUMDB
+WORKDIR /src
+COPY services/business-api/go.mod services/business-api/go.sum ./
+RUN GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" go mod download
+COPY services/business-api .
+RUN GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-worker ./cmd/outbox-worker
+
+FROM ${RUNTIME_IMAGE}
+ARG SOURCE_COMMIT
+LABEL org.opencontainers.image.revision="$SOURCE_COMMIT"
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=builder /out/una-worker /usr/local/bin/una-worker
+WORKDIR /app
+ENTRYPOINT ["/usr/local/bin/una-worker"]

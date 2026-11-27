@@ -1,0 +1,25 @@
+# Standalone file: do not merge with the legacy business compose/installer.
+services:
+  s4-migrator:
+    image: mysql:8.4.10@sha256:870634c634aae968ea1a93e5c094a14e00c692da2ee9bed956b3dfcc7bd08cb0
+    platform: linux/amd64
+    entrypoint: ["/release/migrator"]
+    command: ["-dir", "/release/only35"]
+    environment:
+      MYSQL_DSN: ${MIGRATOR_MYSQL_DSN:?dedicated migrator DSN is required}
+    volumes:
+      - type: bind
+        source: ${MIGRATOR_PACKAGE_DIR:?verified absolute package directory is required}
+        target: /release
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: "no"
+    networks: [migration-target]
+networks:
+  migration-target:
+    external: true
+    name: ${MIGRATOR_NETWORK:?explicit approved database network is required}

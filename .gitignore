@@ -1,0 +1,85 @@
+# Local agent/workspace metadata
+.workbuddy/
+.codex/*
+!.codex/hooks.json
+.agents/
+.claude/settings.local.json
+.sanshu-memory/
+
+# Downloaded reference material and upstream icon source
+onehop-参考/
+设计文档/lobe-icons-master/
+
+# Local document backups
+设计文档/*.bak-*
+
+# Local verification archives and rendered previews
+tmp/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+~$*
+
+# Contains personal identity and phone information; transfer separately and securely
+其他资料/网站备案信息采集表.xlsx
+备案资料/网站备案信息采集表.xlsx
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Kiro 本机 SSH 密钥，禁止进入仓库
+.kiro_ssh_key
+.kiro_ssh_key.pub
+
+# Downloaded upstream source snapshots (audit only, never ship)
+API参考资料/
+
+# JavaScript / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+# Local build staging/trash directories and phase logs
+apps/*/.next-staging-*/
+apps/*/.next-trash*/
+apps/*/*-phase*.log
+
+# Go build artifacts
+services/business-api/bin/
+services/business-api/coverage.out
+.cache/
+.pnpm-store/
+
+# Independent local upstream fork workspaces
+vendor-forks/
+
+# 本地包管理器与编辑器缓存
+.tmp-corepack/
+.tmp-pnpm-store/
+.vscode/
+
+# Local generated caches and accidental package-manager output
+__pycache__/
+*.py[cod]
+package-lock.json
+
+# Local review/materialization workspaces (never release inputs)
+.tmp-fonts/
+ai-native-engineering-v2/
+new-api-bundle-verify/
+new-api-git/
+new-api-main/
+newapi-source/
+
+# PoC 运行时快照可能包含原始日志和用户数据
+deploy/billing-log-poc/snapshots/
+# 中国移动供应商资料投递区：审查脱敏后再移入 approved
+docs/providers/cmcc/source/inbox/*
+!docs/providers/cmcc/source/inbox/README.md

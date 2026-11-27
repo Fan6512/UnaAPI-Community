@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+set -eu
+ROOT=$(git rev-parse --show-toplevel)
+python "$ROOT/scripts/self-test.py"
+if command -v gitleaks >/dev/null 2>&1; then gitleaks git --redact --no-banner; fi

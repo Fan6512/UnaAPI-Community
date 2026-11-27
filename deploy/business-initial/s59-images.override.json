@@ -1,0 +1,34 @@
+{
+  "services": {
+    "business-api": {
+      "image": "sha256:bd4ae65bebc6cdcbadc3eab5e4b2f886d3b0e6b332a8b388ad6b0bac0925a301",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "entrypoint": ["/usr/local/bin/una-server"],
+      "command": [],
+      "environment": {"CHANNEL_ADOPTION_NEWAPI_SCHEMA": "new_api"}
+    },
+    "worker": {
+      "image": "sha256:bd4ae65bebc6cdcbadc3eab5e4b2f886d3b0e6b332a8b388ad6b0bac0925a301",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "entrypoint": ["/usr/local/bin/una-worker"],
+      "command": []
+    },
+    "admin": {
+      "image": "sha256:90fd391351799b19d8b005b21fcbd2512f09176d63c22fc959ecef09ee3728fd",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "entrypoint": ["docker-entrypoint.sh"],
+      "command": ["sh", "-ec", "if [ -f apps/admin/server.js ]; then exec node apps/admin/server.js; fi; exec node server.js"],
+      "environment": {"BUSINESS_API_URL": "http://business-api:8081"}
+    },
+    "newapi": {
+      "image": "sha256:73321dd189c5faa8cb991890b8c055235e4fc530475bc8c4d1547c580cd66708",
+      "platform": "linux/amd64",
+      "pull_policy": "never",
+      "entrypoint": ["/new-api"],
+      "command": []
+    }
+  }
+}

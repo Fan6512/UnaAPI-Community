@@ -1,0 +1,48 @@
+export type RequestStatus = "success" | "failed" | "timeout";
+export type AdminRequestLog = {
+  id: string;
+  newapi_log_id: string;
+  user_id: string;
+  api_key_id: string;
+  model: string;
+  upstream_model?: string;
+  channel_id?: number;
+  channel_name?: string;
+  provider?: string;
+  request_type: string;
+  prompt_tokens?: number;
+  cached_prompt_tokens?: number;
+  uncached_prompt_tokens?: number;
+  completion_tokens?: number;
+  image_count?: number;
+  input_price_snapshot?: string;
+  cached_input_price_snapshot?: string;
+  output_price_snapshot?: string;
+  unit_price_snapshot?: string;
+  revenue: string;
+  upstream_cost?: string;
+  gross_margin?: string;
+  is_billed: boolean;
+  billed_at?: string;
+  latency_ms: number;
+  status: RequestStatus;
+  error_code?: string;
+  error_message?: string;
+  created_at: string;
+};
+export type AdminRequestPage = {
+  items: AdminRequestLog[];
+  next_cursor?: string;
+  from: string;
+  to: string;
+};
+export type AdminOperation = {
+  id: string;
+  kind: "billing_hold" | "outbox_dead_letter";
+  status: string;
+  reason_code: string;
+  reference_id: string;
+  attempts: number;
+  created_at: string;
+  updated_at: string;
+};

@@ -1,0 +1,11 @@
+[Unit]
+Description=每五分钟执行 UnaAPI 轻量运维健康检查
+
+[Timer]
+OnBootSec=5m
+OnUnitActiveSec=5m
+AccuracySec=30s
+Unit=unaapi-ops-health.service
+
+[Install]
+WantedBy=timers.target

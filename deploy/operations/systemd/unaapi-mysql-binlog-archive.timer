@@ -1,0 +1,11 @@
+[Unit]
+Description=每小时归档 UnaAPI MySQL binlog
+
+[Timer]
+OnCalendar=*-*-* *:15:00
+RandomizedDelaySec=5m
+Persistent=true
+Unit=unaapi-mysql-binlog-archive.service
+
+[Install]
+WantedBy=timers.target

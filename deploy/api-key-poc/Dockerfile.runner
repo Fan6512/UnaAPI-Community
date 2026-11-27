@@ -1,0 +1,18 @@
+ARG RUNTIME_IMAGE
+FROM ${RUNTIME_IMAGE}
+ARG DEBIAN_MIRROR
+ARG DEBIAN_SECURITY_MIRROR
+# runner 只存在于隔离网络，用真实 HTTP、MySQL 和 Redis 客户端断言跨进程合同。
+# 复用已具备工具的固定运行时镜像时跳过网络安装，避免改变契约测试输入。
+RUN command -v bash >/dev/null && command -v curl >/dev/null && command -v jq >/dev/null \
+      && command -v mysql >/dev/null && command -v redis-cli >/dev/null && exit 0; \
+    sed -i \
+      -e "s|http://deb.debian.org/debian-security|${DEBIAN_SECURITY_MIRROR}|g" \
+      -e "s|http://deb.debian.org/debian|${DEBIAN_MIRROR}|g" \
+      /etc/apt/sources.list.d/debian.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends bash curl jq default-mysql-client redis-tools ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY deploy/api-key-poc/contract-test.sh /usr/local/bin/contract-test
+RUN chmod 0755 /usr/local/bin/contract-test
+ENTRYPOINT ["sleep", "infinity"]

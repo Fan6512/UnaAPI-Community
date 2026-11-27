@@ -1,0 +1,8 @@
+-- 本模板只用于人工审查后创建最小权限备份账号；执行前必须把占位符替换为带引号的 SQL 密码字面量；未替换时模板会故意语法失败。
+-- 密码不得写入仓库、终端历史或普通日志。
+CREATE USER IF NOT EXISTS 'una_backup'@'localhost' IDENTIFIED BY {{UNA_BACKUP_PASSWORD_SQL_LITERAL}};
+ALTER USER 'una_backup'@'localhost' IDENTIFIED BY {{UNA_BACKUP_PASSWORD_SQL_LITERAL}};
+
+GRANT SELECT, SHOW VIEW, TRIGGER, EVENT ON unaapi.* TO 'una_backup'@'localhost';
+GRANT RELOAD, REPLICATION CLIENT, REPLICATION SLAVE, SHOW_ROUTINE ON *.* TO 'una_backup'@'localhost';
+FLUSH PRIVILEGES;

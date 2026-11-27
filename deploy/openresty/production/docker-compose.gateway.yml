@@ -1,0 +1,298 @@
+services:
+  redis-master:
+    image: "${REDIS_IMAGE:-redis:7.4-alpine}"
+    restart: unless-stopped
+    secrets:
+      - source: redis_password
+        target: redis_password
+    volumes:
+      - redis_master_data:/data
+      - ./redis/redis-node.conf.template:/opt/unaapi/redis-node.conf.template:ro
+    tmpfs:
+      - /run/redis:size=1m,mode=0750
+    command:
+      - sh
+      - -ec
+      - |
+        password="$$(tr -d '\r\n' < /run/secrets/redis_password)"
+        case "$$password" in ''|*[!A-Za-z0-9._-]*) echo 'Redis secret 必须至少 32 位且仅含 A-Z/a-z/0-9/._-' >&2; exit 1;; esac
+        [ "$${#password}" -ge 32 ] || { echo 'Redis secret 长度不足 32 位' >&2; exit 1; }
+        sed "s/__REDIS_PASSWORD__/$$password/g" /opt/unaapi/redis-node.conf.template > /run/redis/redis.conf
+        printf '\nreplica-announce-ip redis-master\nreplica-announce-port 6379\n' >> /run/redis/redis.conf
+        chown -R redis:redis /data /run/redis
+        exec redis-server /run/redis/redis.conf
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli -h 127.0.0.1 -p 6379 ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+      start_period: 5s
+    networks:
+      - gateway_backend
+
+  redis-replica:
+    image: "${REDIS_IMAGE:-redis:7.4-alpine}"
+    restart: unless-stopped
+    secrets:
+      - source: redis_password
+        target: redis_password
+    volumes:
+      - redis_replica_data:/data
+      - ./redis/redis-node.conf.template:/opt/unaapi/redis-node.conf.template:ro
+    tmpfs:
+      - /run/redis:size=1m,mode=0750
+    command:
+      - sh
+      - -ec
+      - |
+        password="$$(tr -d '\r\n' < /run/secrets/redis_password)"
+        case "$$password" in ''|*[!A-Za-z0-9._-]*) echo 'Redis secret 必须至少 32 位且仅含 A-Z/a-z/0-9/._-' >&2; exit 1;; esac
+        [ "$${#password}" -ge 32 ] || { echo 'Redis secret 长度不足 32 位' >&2; exit 1; }
+        sed "s/__REDIS_PASSWORD__/$$password/g" /opt/unaapi/redis-node.conf.template > /run/redis/redis.conf
+        printf '\nreplicaof redis-master 6379\nreplica-announce-ip redis-replica\nreplica-announce-port 6379\n' >> /run/redis/redis.conf
+        chown -R redis:redis /data /run/redis
+        exec redis-server /run/redis/redis.conf
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli -h 127.0.0.1 -p 6379 ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+      start_period: 5s
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    networks:
+      - gateway_backend
+
+  sentinel-1:
+    image: "${REDIS_IMAGE:-redis:7.4-alpine}"
+    restart: unless-stopped
+    secrets:
+      - source: redis_password
+        target: redis_password
+    volumes:
+      - sentinel_1_state:/sentinel-state
+      - ./redis/sentinel.conf.template:/opt/unaapi/sentinel.conf.template:ro
+    command:
+      - sh
+      - -ec
+      - |
+        password="$$(tr -d '\r\n' < /run/secrets/redis_password)"
+        case "$$password" in ''|*[!A-Za-z0-9._-]*) echo 'Redis secret 格式无效' >&2; exit 1;; esac
+        if [ ! -s /sentinel-state/sentinel.conf ]; then
+          sed -e "s/__REDIS_PASSWORD__/$$password/g" -e 's/__SENTINEL_HOST__/sentinel-1/g' /opt/unaapi/sentinel.conf.template > /sentinel-state/sentinel.conf
+        else
+          sed -i -e "s/^requirepass .*/requirepass $$password/" -e "s/^sentinel auth-pass unaapi-primary .*/sentinel auth-pass unaapi-primary $$password/" -e 's/^sentinel announce-ip .*/sentinel announce-ip sentinel-1/' /sentinel-state/sentinel.conf
+        fi
+        chown -R redis:redis /sentinel-state
+        exec redis-server /sentinel-state/sentinel.conf --sentinel
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli -h 127.0.0.1 -p 26379 ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+      start_period: 5s
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      redis-replica:
+        condition: service_healthy
+    networks:
+      - gateway_backend
+
+  sentinel-2:
+    image: "${REDIS_IMAGE:-redis:7.4-alpine}"
+    restart: unless-stopped
+    secrets:
+      - source: redis_password
+        target: redis_password
+    volumes:
+      - sentinel_2_state:/sentinel-state
+      - ./redis/sentinel.conf.template:/opt/unaapi/sentinel.conf.template:ro
+    command:
+      - sh
+      - -ec
+      - |
+        password="$$(tr -d '\r\n' < /run/secrets/redis_password)"
+        case "$$password" in ''|*[!A-Za-z0-9._-]*) echo 'Redis secret 格式无效' >&2; exit 1;; esac
+        if [ ! -s /sentinel-state/sentinel.conf ]; then
+          sed -e "s/__REDIS_PASSWORD__/$$password/g" -e 's/__SENTINEL_HOST__/sentinel-2/g' /opt/unaapi/sentinel.conf.template > /sentinel-state/sentinel.conf
+        else
+          sed -i -e "s/^requirepass .*/requirepass $$password/" -e "s/^sentinel auth-pass unaapi-primary .*/sentinel auth-pass unaapi-primary $$password/" -e 's/^sentinel announce-ip .*/sentinel announce-ip sentinel-2/' /sentinel-state/sentinel.conf
+        fi
+        chown -R redis:redis /sentinel-state
+        exec redis-server /sentinel-state/sentinel.conf --sentinel
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli -h 127.0.0.1 -p 26379 ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+      start_period: 5s
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      redis-replica:
+        condition: service_healthy
+    networks:
+      - gateway_backend
+
+  sentinel-3:
+    image: "${REDIS_IMAGE:-redis:7.4-alpine}"
+    restart: unless-stopped
+    secrets:
+      - source: redis_password
+        target: redis_password
+    volumes:
+      - sentinel_3_state:/sentinel-state
+      - ./redis/sentinel.conf.template:/opt/unaapi/sentinel.conf.template:ro
+    command:
+      - sh
+      - -ec
+      - |
+        password="$$(tr -d '\r\n' < /run/secrets/redis_password)"
+        case "$$password" in ''|*[!A-Za-z0-9._-]*) echo 'Redis secret 格式无效' >&2; exit 1;; esac
+        if [ ! -s /sentinel-state/sentinel.conf ]; then
+          sed -e "s/__REDIS_PASSWORD__/$$password/g" -e 's/__SENTINEL_HOST__/sentinel-3/g' /opt/unaapi/sentinel.conf.template > /sentinel-state/sentinel.conf
+        else
+          sed -i -e "s/^requirepass .*/requirepass $$password/" -e "s/^sentinel auth-pass unaapi-primary .*/sentinel auth-pass unaapi-primary $$password/" -e 's/^sentinel announce-ip .*/sentinel announce-ip sentinel-3/' /sentinel-state/sentinel.conf
+        fi
+        chown -R redis:redis /sentinel-state
+        exec redis-server /sentinel-state/sentinel.conf --sentinel
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli -h 127.0.0.1 -p 26379 ping | grep -qx PONG"]
+      interval: 2s
+      timeout: 1s
+      retries: 30
+      start_period: 5s
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      redis-replica:
+        condition: service_healthy
+    networks:
+      - gateway_backend
+
+  haproxy:
+    image: "${HAPROXY_IMAGE:-haproxy:3.0-alpine}"
+    restart: unless-stopped
+    user: "0:0"
+    secrets:
+      - source: redis_password
+        target: redis_password
+    volumes:
+      - ./haproxy/haproxy.cfg.template:/opt/unaapi/haproxy.cfg.template:ro
+    tmpfs:
+      - /run/haproxy:size=1m,mode=0750
+    command:
+      - sh
+      - -ec
+      - |
+        password="$$(tr -d '\r\n' < /run/secrets/redis_password)"
+        case "$$password" in ''|*[!A-Za-z0-9._-]*) echo 'Redis secret 格式无效' >&2; exit 1;; esac
+        sed "s/__REDIS_PASSWORD__/$$password/g" /opt/unaapi/haproxy.cfg.template > /run/haproxy/haproxy.cfg
+        exec haproxy -W -db -f /run/haproxy/haproxy.cfg
+    healthcheck:
+      test: ["CMD-SHELL", "password=\"$$(tr -d '\\r\\n' < /run/secrets/redis_password)\"; printf 'AUTH %s\\r\\nPING\\r\\nQUIT\\r\\n' \"$$password\" | nc -w 1 127.0.0.1 6379 | grep -q '+PONG'"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+      start_period: 5s
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      redis-replica:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${UNA_REDIS_PROXY_BIND_PORT:-16379}:6379"
+    networks:
+      - gateway_backend
+
+  gateway:
+    build:
+      context: ..
+      dockerfile: Dockerfile.production
+      args:
+        OPENRESTY_IMAGE: "${OPENRESTY_IMAGE:-openresty/openresty:1.27.1.2-0-alpine-fat}"
+    restart: unless-stopped
+    # 与 nginx.production.conf 的 worker_connections 8192 对齐，避免候选容器默认 1024 FD 限制提前耗尽连接。
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    user: "0:0"
+    secrets:
+      - source: redis_password
+        target: redis_password
+    tmpfs:
+      - /run/unaapi:size=1m,mode=0755
+    command:
+      - sh
+      - -ec
+      - |
+        cp /run/secrets/redis_password /run/unaapi/redis_password
+        chmod 0444 /run/unaapi/redis_password
+        exec /usr/local/openresty/bin/openresty -g 'daemon off;'
+    environment:
+      UNAAPI_KEY_HMAC_SECRET: "${UNAAPI_KEY_HMAC_SECRET:?必须通过受控 env file 提供当前 HMAC secret}"
+      UNAAPI_KEY_HMAC_VERSION: "${UNAAPI_KEY_HMAC_VERSION:?必须提供当前 HMAC version}"
+      UNAAPI_KEY_HMAC_PREVIOUS_SECRET: "${UNAAPI_KEY_HMAC_PREVIOUS_SECRET:-}"
+      UNAAPI_KEY_HMAC_PREVIOUS_VERSION: "${UNAAPI_KEY_HMAC_PREVIOUS_VERSION:-}"
+      UNA_REDIS_HOST: haproxy
+      UNA_REDIS_PORT: "6379"
+      UNA_REDIS_PASSWORD_FILE: /run/unaapi/redis_password
+      UNA_REDIS_DATABASE: "${UNA_REDIS_DATABASE:-0}"
+      UNA_REDIS_CONNECT_TIMEOUT_MS: "${UNA_REDIS_CONNECT_TIMEOUT_MS:-100}"
+      UNA_REDIS_SEND_TIMEOUT_MS: "${UNA_REDIS_SEND_TIMEOUT_MS:-100}"
+      UNA_REDIS_READ_TIMEOUT_MS: "${UNA_REDIS_READ_TIMEOUT_MS:-200}"
+      UNA_REDIS_KEEPALIVE_TIMEOUT_MS: "${UNA_REDIS_KEEPALIVE_TIMEOUT_MS:-60000}"
+      UNA_REDIS_POOL_SIZE: "${UNA_REDIS_POOL_SIZE:-200}"
+      REDIS_API_KEY_PREFIX: "${REDIS_API_KEY_PREFIX:?必须提供 Redis API Key prefix}"
+      REDIS_USER_STATUS_PREFIX: "${REDIS_USER_STATUS_PREFIX:-una:user_status:}"
+      REDIS_WALLET_BALANCE_PREFIX: "${REDIS_WALLET_BALANCE_PREFIX:-una:wallet_balance:}"
+      REDIS_HMAC_MIGRATION_STREAM: "${REDIS_HMAC_MIGRATION_STREAM:-una:hmac_migrations}"
+      REDIS_HMAC_MIGRATION_MARKER_PREFIX: "${REDIS_HMAC_MIGRATION_MARKER_PREFIX:-una:hmac_migration_marker:}"
+      HMAC_MIGRATION_MARKER_TTL_SECONDS: "${HMAC_MIGRATION_MARKER_TTL_SECONDS:-604800}"
+      REDIS_GATEWAY_READY_KEY: "${REDIS_GATEWAY_READY_KEY:-una:gateway_cache:ready}"
+      REDIS_GATEWAY_EPOCH_KEY: "${REDIS_GATEWAY_EPOCH_KEY:-una:gateway_cache:epoch}"
+      REDIS_GATEWAY_READY_VALUE: "${REDIS_GATEWAY_READY_VALUE:-ready}"
+      UNA_GATEWAY_TRUST_PROXY_CLIENT_IP: "${UNA_GATEWAY_TRUST_PROXY_CLIENT_IP:-false}"
+      UNA_GATEWAY_IP_RATE_LIMIT: "${UNA_GATEWAY_IP_RATE_LIMIT:-60}"
+      UNA_GATEWAY_IP_RATE_WINDOW_SECONDS: "${UNA_GATEWAY_IP_RATE_WINDOW_SECONDS:-60}"
+      UNA_GATEWAY_KEY_RATE_LIMIT: "${UNA_GATEWAY_KEY_RATE_LIMIT:-120}"
+      UNA_GATEWAY_KEY_RATE_WINDOW_SECONDS: "${UNA_GATEWAY_KEY_RATE_WINDOW_SECONDS:-60}"
+      UNA_GATEWAY_GLOBAL_CONCURRENCY_LIMIT: "${UNA_GATEWAY_GLOBAL_CONCURRENCY_LIMIT:-64}"
+      UNA_GATEWAY_KEY_CONCURRENCY_LIMIT: "${UNA_GATEWAY_KEY_CONCURRENCY_LIMIT:-8}"
+      UNA_GATEWAY_CONCURRENCY_RETRY_AFTER_SECONDS: "${UNA_GATEWAY_CONCURRENCY_RETRY_AFTER_SECONDS:-1}"
+      UNA_GATE_SCRIPT_PATH: /usr/local/openresty/nginx/scripts/gate.lua
+    depends_on:
+      haproxy:
+        condition: service_healthy
+      sentinel-1:
+        condition: service_healthy
+      sentinel-2:
+        condition: service_healthy
+      sentinel-3:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${UNA_GATEWAY_BIND_PORT:-18081}:8080"
+    networks:
+      - gateway_backend
+      - unaapi_internal
+
+secrets:
+  redis_password:
+    file: "${REDIS_PASSWORD_FILE:?必须指向仓库外的 Redis password file}"
+
+volumes:
+  redis_master_data:
+  redis_replica_data:
+  sentinel_1_state:
+  sentinel_2_state:
+  sentinel_3_state:
+
+networks:
+  gateway_backend:
+    internal: true
+  unaapi_internal:
+    external: true
+    name: "${UNAAPI_INTERNAL_NETWORK:?必须提供包含内部 newapi:3000 的 Docker network}"

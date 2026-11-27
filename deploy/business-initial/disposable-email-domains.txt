@@ -1,0 +1,4 @@
+# 初步部署的最小阻断集合；正式公开注册前由运营维护并扩充。
+mailinator.com
+guerrillamail.com
+10minutemail.com

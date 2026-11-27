@@ -1,0 +1,9 @@
+{
+  "services": {
+    "business-api": {
+      "environment": {
+        "ADMIN_CHANNEL_ALLOWED_HOSTS": ""
+      }
+    }
+  }
+}

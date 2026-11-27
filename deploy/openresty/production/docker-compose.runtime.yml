@@ -1,0 +1,85 @@
+services:
+  gateway:
+    image: ${GATEWAY_IMAGE:?必须提供已构建的 OpenResty gateway 镜像}
+    restart: unless-stopped
+    # 与 nginx.production.conf 的 worker_connections 8192 对齐，避免容器默认 1024 FD 限制提前耗尽连接。
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Nginx 启动时会为 tmpfs 临时目录设置 worker 所有权。
+    cap_add:
+      - CHOWN
+      - SETUID
+      - SETGID
+    tmpfs:
+      - /run/unaapi:size=1m,mode=0755
+      - /tmp:size=16m,mode=1777
+    secrets:
+      - source: gateway_redis_password
+        target: redis_password
+    command:
+      - sh
+      - -ec
+      - |
+        cp /run/secrets/redis_password /run/unaapi/redis_password
+        chmod 0444 /run/unaapi/redis_password
+        exec /usr/local/openresty/bin/openresty -g 'daemon off;'
+    environment:
+      # 与 worker 使用同一版本化 HMAC 配置，避免产生第二套 lookup 命名空间。
+      UNAAPI_KEY_HMAC_SECRET: ${API_KEY_HMAC_SECRET:?必须提供当前 API Key HMAC secret}
+      UNAAPI_KEY_HMAC_VERSION: ${API_KEY_HMAC_VERSION:-v1}
+      UNAAPI_KEY_HMAC_PREVIOUS_SECRET: ${API_KEY_HMAC_PREVIOUS_SECRET:-}
+      UNAAPI_KEY_HMAC_PREVIOUS_VERSION: ${API_KEY_HMAC_PREVIOUS_VERSION:-}
+      UNA_REDIS_HOST: redis-gateway
+      UNA_REDIS_PORT: "6379"
+      UNA_REDIS_PASSWORD_FILE: /run/unaapi/redis_password
+      UNA_REDIS_DATABASE: "0"
+      UNA_REDIS_CONNECT_TIMEOUT_MS: ${UNA_REDIS_CONNECT_TIMEOUT_MS:-100}
+      UNA_REDIS_SEND_TIMEOUT_MS: ${UNA_REDIS_SEND_TIMEOUT_MS:-100}
+      UNA_REDIS_READ_TIMEOUT_MS: ${UNA_REDIS_READ_TIMEOUT_MS:-200}
+      UNA_REDIS_KEEPALIVE_TIMEOUT_MS: ${UNA_REDIS_KEEPALIVE_TIMEOUT_MS:-60000}
+      UNA_REDIS_POOL_SIZE: ${UNA_REDIS_POOL_SIZE:-200}
+      REDIS_API_KEY_PREFIX: ${REDIS_API_KEY_PREFIX:-una:{apikey}:lookup:}
+      REDIS_USER_STATUS_PREFIX: ${REDIS_USER_STATUS_PREFIX:-una:user_status:}
+      REDIS_WALLET_BALANCE_PREFIX: ${REDIS_WALLET_BALANCE_PREFIX:-una:wallet_balance:}
+      REDIS_HMAC_MIGRATION_STREAM: ${REDIS_HMAC_MIGRATION_STREAM:-una:hmac_migrations}
+      REDIS_HMAC_MIGRATION_MARKER_PREFIX: ${REDIS_HMAC_MIGRATION_MARKER_PREFIX:-una:hmac_migration_marker:}
+      HMAC_MIGRATION_MARKER_TTL_SECONDS: ${HMAC_MIGRATION_MARKER_TTL_SECONDS:-604800}
+      REDIS_GATEWAY_READY_KEY: ${REDIS_GATEWAY_READY_KEY:-una:gateway_cache:ready}
+      REDIS_GATEWAY_EPOCH_KEY: ${REDIS_GATEWAY_EPOCH_KEY:-una:gateway_cache:epoch}
+      REDIS_GATEWAY_READY_VALUE: ${REDIS_GATEWAY_READY_VALUE:-ready}
+      # 此发行入口只绑定宿主回环，边缘 Nginx 将 X-Real-IP 覆盖为真实连接地址。
+      UNA_GATEWAY_TRUST_PROXY_CLIENT_IP: "true"
+      UNA_GATEWAY_IP_RATE_LIMIT: ${UNA_GATEWAY_IP_RATE_LIMIT:-60}
+      UNA_GATEWAY_IP_RATE_WINDOW_SECONDS: ${UNA_GATEWAY_IP_RATE_WINDOW_SECONDS:-60}
+      UNA_GATEWAY_KEY_RATE_LIMIT: ${UNA_GATEWAY_KEY_RATE_LIMIT:-120}
+      UNA_GATEWAY_KEY_RATE_WINDOW_SECONDS: ${UNA_GATEWAY_KEY_RATE_WINDOW_SECONDS:-60}
+      UNA_GATEWAY_GLOBAL_CONCURRENCY_LIMIT: ${UNA_GATEWAY_GLOBAL_CONCURRENCY_LIMIT:-64}
+      UNA_GATEWAY_KEY_CONCURRENCY_LIMIT: ${UNA_GATEWAY_KEY_CONCURRENCY_LIMIT:-8}
+      UNA_GATEWAY_CONCURRENCY_RETRY_AFTER_SECONDS: ${UNA_GATEWAY_CONCURRENCY_RETRY_AFTER_SECONDS:-1}
+      UNA_GATE_SCRIPT_PATH: /usr/local/openresty/nginx/scripts/gate.lua
+    ports:
+      # 入口 Nginx 固定代理此回环端口；避免配置变量和实际入口漂移。
+      - "127.0.0.1:18081:8080"
+    networks:
+      - unaapi_business_private
+      # internal 网络不会创建宿主机端口发布；此前端网络只承载回环映射，仍不直接暴露公网。
+      - unaapi_business_frontend
+
+secrets:
+  gateway_redis_password:
+    file: ${GATEWAY_REDIS_PASSWORD_FILE:?必须指向仓库外的 gateway Redis password file}
+
+networks:
+  unaapi_business_private:
+    external: true
+    name: ${UNAAPI_BUSINESS_PRIVATE_NETWORK:-unaapi-business_private}
+  unaapi_business_frontend:
+    external: true
+    name: ${UNAAPI_BUSINESS_FRONTEND_NETWORK:-unaapi-business_frontend}

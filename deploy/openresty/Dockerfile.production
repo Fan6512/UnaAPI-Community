@@ -1,0 +1,18 @@
+ARG OPENRESTY_IMAGE=openresty/openresty:1.27.1.2-0-alpine-fat
+FROM ${OPENRESTY_IMAGE}
+
+ARG LUA_RESTY_OPENSSL_ROCK_URL=https://luarocks.org/manifests/fffonion/lua-resty-openssl-1.8.0-1.src.rock
+ARG LUA_RESTY_OPENSSL_ROCK_SHA256=68c3359e6aa1706a57007e1da4ba61290374742862952ef3f622ef9bbac70eaf
+RUN set -eux; \
+    rock=/tmp/lua-resty-openssl-1.8.0-1.src.rock; \
+    wget -O "$rock" "$LUA_RESTY_OPENSSL_ROCK_URL"; \
+    echo "$LUA_RESTY_OPENSSL_ROCK_SHA256  $rock" | sha256sum -c -; \
+    luarocks install --deps-mode=none "$rock"; \
+    rm -f "$rock"
+
+COPY nginx.production.conf /usr/local/openresty/nginx/conf/nginx.conf
+COPY conf.d/unaapi-gateway.production.conf /usr/local/openresty/nginx/conf.d/unaapi-gateway.conf
+COPY lua /usr/local/openresty/nginx/lua
+COPY scripts /usr/local/openresty/nginx/scripts
+
+EXPOSE 8080

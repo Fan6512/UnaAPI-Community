@@ -1,0 +1,29 @@
+{
+  "name": "unaapi",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:site": "pnpm --filter @unaapi/site dev",
+    "build:site": "pnpm --filter @unaapi/site build",
+    "typecheck:site": "pnpm --filter @unaapi/site typecheck",
+    "dev:console": "pnpm --filter @unaapi/console dev",
+    "build:console": "pnpm --filter @unaapi/console build",
+    "typecheck:console": "pnpm --filter @unaapi/console typecheck",
+    "test:console": "pnpm --filter @unaapi/console test --run",
+    "dev:admin": "pnpm --filter @unaapi/admin dev",
+    "build:admin": "pnpm --filter @unaapi/admin build",
+    "typecheck:admin": "pnpm --filter @unaapi/admin typecheck",
+    "test:admin": "pnpm --filter @unaapi/admin test",
+    "test": "pnpm test:console && pnpm test:admin",
+    "ci:observability": "node scripts/ci/verify-observability.mjs"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "packageManager": "pnpm@11.7.0",
+  "devDependencies": {
+    "shadcn": "^4.14.1"
+  }
+}

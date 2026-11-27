@@ -1,0 +1,218 @@
+name: ci
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Checks to run on the selected ref
+        type: choice
+        default: all
+        options: [all, docs, frontend, business]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    outputs:
+      maintenance: "true"
+      b0: "true"
+      frontend: "true"
+      business: "true"
+      observability: "true"
+    steps:
+      - run: echo "Run retained application and resource gates"
+
+  secret-scan:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install pinned Gitleaks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          version=8.30.1
+          curl -fsSL -o "gitleaks_${version}_linux_x64.tar.gz" "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_linux_x64.tar.gz"
+          curl -fsSL -o gitleaks-checksums.txt "https://github.com/gitleaks/gitleaks/releases/download/v${version}/gitleaks_${version}_checksums.txt"
+          grep "gitleaks_${version}_linux_x64.tar.gz$" gitleaks-checksums.txt | sha256sum -c -
+          tar -xzf "gitleaks_${version}_linux_x64.tar.gz" gitleaks
+          ./gitleaks version
+      - name: Scan repository for secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/gitleaks" detect --source . --no-git --no-banner --redact=100 \
+            --config enforcement/secret/gitleaks.example.toml \
+            --report-format json --report-path "$RUNNER_TEMP/gitleaks-report.json" \
+            --exit-code 1
+
+  p2-maintenance:
+    needs: changes
+    if: needs.changes.outputs.maintenance == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: python3 deploy/business-initial/test_p2_window.py -v
+      - run: python3 deploy/business-initial/test_p2_resume_entry.py -v
+      - run: python3 deploy/business-initial/test_p2_external_probe.py -v
+      - run: python3 -m unittest discover -s deploy/operations/maintenance -p 'test_*.py' -v
+
+  b0a-contract:
+    needs: changes
+    if: needs.changes.outputs.b0 == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Syntax check B0-A harness
+        run: |
+          node --check scripts/create-center-b0/browser-evidence.mjs
+          node --check scripts/create-center-b0/mock-bff.mjs
+      - name: A6 aggregation and Range regression tests
+        run: node scripts/create-center-b0/browser-evidence.mjs --self-test
+      - name: Mock BFF contract self-test
+        run: node scripts/create-center-b0/mock-bff.mjs --self-test --port 4199 --log "$RUNNER_TEMP/b0a-self-test.jsonl"
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm install --global corepack@0.35.0
+      - run: corepack enable
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm --filter @unaapi/admin test --run
+      - run: corepack pnpm --filter @unaapi/console test --run
+      - run: corepack pnpm typecheck:admin
+      - run: corepack pnpm typecheck:console
+      - run: corepack pnpm typecheck:site
+      - run: corepack pnpm build:admin
+      - run: corepack pnpm build:console
+      - run: corepack pnpm build:site
+        env:
+          BUSINESS_API_URL: http://127.0.0.1:1
+      - run: node --test apps/site/__tests__/models-export.test.mjs
+
+  business-api:
+    needs: changes
+    if: needs.changes.outputs.business == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: services/business-api
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: services/business-api/go.mod
+          cache-dependency-path: services/business-api/go.sum
+      - run: go test ./...
+      - name: Resource gate checker self-test
+        working-directory: ${{ github.workspace }}
+        run: node --test scripts/ci/check-resource-tests.test.mjs
+
+  mysql-resource-tests:
+    needs: changes
+    if: needs.changes.outputs.business == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: unaapi-ci-root
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -punaapi-ci-root --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: services/business-api/go.mod
+          cache-dependency-path: services/business-api/go.sum
+      - name: Real MySQL 8.4 resource tests
+        run: bash scripts/ci/run-mysql-resource-tests.sh
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: "3306"
+          MYSQL_ROOT_PASSWORD: unaapi-ci-root
+
+  redis-resource-tests:
+    needs: changes
+    if: needs.changes.outputs.business == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: services/business-api/go.mod
+          cache-dependency-path: services/business-api/go.sum
+      - name: Real Redis 7 resource tests
+        run: bash scripts/ci/run-redis-resource-tests.sh
+        env:
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: "6379"
+
+  observability:
+    needs: changes
+    if: needs.changes.outputs.observability == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # PR base is needed for accurate rename-aware placement checks
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Install checksum-pinned Prometheus tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/unaapi-observability-tools"
+          cd "$RUNNER_TEMP/unaapi-observability-tools"
+          curl -fsSLO https://github.com/prometheus/prometheus/releases/download/v2.54.1/prometheus-2.54.1.linux-amd64.tar.gz
+          echo '31715ef65e8a898d0f97c8c08c03b6b9afe485ac84e1698bcfec90fc6e62924f  prometheus-2.54.1.linux-amd64.tar.gz' | sha256sum --check --strict
+          tar -xzf prometheus-2.54.1.linux-amd64.tar.gz
+          curl -fsSLO https://github.com/prometheus/alertmanager/releases/download/v0.27.0/alertmanager-0.27.0.linux-amd64.tar.gz
+          echo '23c3f5a3c73de91dbaec419f3c492bef636deb02680808e5d842e6553aa16074  alertmanager-0.27.0.linux-amd64.tar.gz' | sha256sum --check --strict
+          tar -xzf alertmanager-0.27.0.linux-amd64.tar.gz
+          echo "$RUNNER_TEMP/unaapi-observability-tools/prometheus-2.54.1.linux-amd64" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/unaapi-observability-tools/alertmanager-0.27.0.linux-amd64" >> "$GITHUB_PATH"
+      - run: node scripts/ci/verify-observability.mjs

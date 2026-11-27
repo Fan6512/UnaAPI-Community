@@ -1,0 +1,2 @@
+-- This file is deprecated and should be ignored.
+-- Migration 0029_referral_default_rule_10pct.sql already handles initial rule creation.

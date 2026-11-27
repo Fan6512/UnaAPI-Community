@@ -1,0 +1,13 @@
+[Unit]
+Description=UnaAPI 轻量运维健康检查
+Requires=docker.service
+After=docker.service
+ConditionPathExists=/etc/unaapi/ops/operations.env
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/unaapi/ops/operations.env
+ExecStart=/usr/bin/env bash /opt/unaapi-ops/bin/health-check.sh
+UMask=0077
+TimeoutStartSec=2m

@@ -1,0 +1,30 @@
+ARG NODE_IMAGE
+FROM ${NODE_IMAGE} AS builder
+
+ENV PNPM_HOME=/pnpm \
+    PATH=/pnpm:$PATH \
+    NEXT_TELEMETRY_DISABLED=1
+WORKDIR /src
+RUN corepack enable && corepack prepare pnpm@11.7.0 --activate
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/admin/package.json apps/admin/package.json
+RUN pnpm install --frozen-lockfile --filter @unaapi/admin...
+
+COPY apps/admin apps/admin
+RUN pnpm --filter @unaapi/admin build
+
+FROM ${NODE_IMAGE}
+ENV NODE_ENV=production \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000 \
+    NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app
+
+COPY --from=builder --chown=node:node /src/apps/admin/.next/standalone ./
+COPY --from=builder --chown=node:node /src/apps/admin/.next/static ./apps/admin/.next/static
+COPY --from=builder --chown=node:node /src/apps/admin/public ./apps/admin/public
+
+USER node
+EXPOSE 3000
+CMD ["sh", "-ec", "if [ -f apps/admin/server.js ]; then exec node apps/admin/server.js; fi; exec node server.js"]

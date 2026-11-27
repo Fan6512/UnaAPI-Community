@@ -1,0 +1,54 @@
+{
+  "mysql": [
+    {
+      "package": "internal/wallet/mysqlrepo",
+      "test": "TestAdminWalletAdjustmentMySQLAtomicity",
+      "database": "unaapi_p75_wallet",
+      "buildTags": ""
+    },
+    {
+      "package": "internal/referral/mysqlrepo",
+      "test": "TestDailySettlementAtomicMySQL8",
+      "database": "unaapi_p75_referral",
+      "buildTags": ""
+    },
+    {
+      "package": "internal/payment/mysqlrepo",
+      "test": "TestReconcileMySQLCodeAndRechargeAfterRestart",
+      "database": "unaapi_p0_p75_reconcile",
+      "buildTags": ""
+    },
+    {
+      "package": "internal/payment/mysqlrepo",
+      "test": "TestCommittedCodeRecoveryMySQL",
+      "database": "unaapi_p0_p75_code_recovery",
+      "buildTags": ""
+    },
+    {
+      "package": "internal/outbox/mysqlrepo",
+      "test": "TestClaimTokenFencesSameWorkerAfterReclaimMySQL8",
+      "database": "unaapi_p74_outbox_claim",
+      "buildTags": ""
+    },
+    {
+      "package": "internal/taskadmin/mysqlrepo",
+      "test": "TestTaskAdminHidesClaimTokenMySQL8",
+      "database": "unaapi_p74_taskadmin_claim",
+      "buildTags": ""
+    }
+  ],
+  "redis": [
+    {
+      "package": "internal/ratelimit",
+      "test": "TestFixedWindowRealRedis",
+      "database": "",
+      "buildTags": "integration"
+    },
+    {
+      "package": "internal/auth/redisrepo",
+      "test": "TestRedisIntegrationRotationAndReuseDetection",
+      "database": "",
+      "buildTags": ""
+    }
+  ]
+}

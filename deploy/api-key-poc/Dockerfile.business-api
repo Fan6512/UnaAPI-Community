@@ -1,0 +1,28 @@
+ARG GO_IMAGE
+ARG RUNTIME_IMAGE
+
+FROM ${GO_IMAGE} AS builder
+ARG GOPROXY
+ARG GOSUMDB
+WORKDIR /src
+COPY services/business-api/go.mod services/business-api/go.sum ./
+RUN GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" go mod download
+COPY services/business-api .
+# 所有 Business 进程来自同一源码和依赖闭包，避免生产候选中出现不同版本的状态 owner。
+RUN GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-migrate ./cmd/migrate \
+    && GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-server ./cmd/server \
+    && GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-worker ./cmd/outbox-worker \
+    && GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-model-catalog ./cmd/model-catalog \
+    && GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-billing-ingest-worker ./cmd/billing-ingest-worker \
+    && GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-billing-settlement-worker ./cmd/billing-settlement-worker \
+    && GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-billing-reconcile-worker ./cmd/billing-reconcile-worker \
+    && GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-admin-bootstrap ./cmd/admin-bootstrap \
+    && GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 go build -trimpath -o /out/una-admin-recovery ./cmd/admin-recovery
+
+FROM ${RUNTIME_IMAGE}
+# 腾讯云 SES 使用 HTTPS API；从固定构建镜像复制证书，避免发布依赖外部 APT 源。
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=builder /out/una-migrate /out/una-server /out/una-worker /out/una-model-catalog /out/una-billing-ingest-worker /out/una-billing-settlement-worker /out/una-billing-reconcile-worker /out/una-admin-bootstrap /out/una-admin-recovery /usr/local/bin/
+COPY services/business-api/migrations /app/migrations
+WORKDIR /app
+ENTRYPOINT ["/usr/local/bin/una-server"]

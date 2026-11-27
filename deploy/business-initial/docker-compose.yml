@@ -1,0 +1,541 @@
+name: unaapi-business
+
+x-logging: &default_logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-backend-security: &backend_security
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging: *default_logging
+
+# Business API 与 Worker 共用的非微信运行配置。微信 OAuth 凭据只注入 business-api。
+x-business-environment: &business_environment
+  APP_ENV: production
+  AUTH_STORE: mysql-redis
+  HTTP_ADDR: :8081
+  MYSQL_DSN: ${BUSINESS_MYSQL_DSN:?BUSINESS_MYSQL_DSN is required}
+  REDIS_URL: ${GATEWAY_REDIS_URL:?GATEWAY_REDIS_URL is required}
+  API_KEY_DELIVERY_REDIS_URL: ${DELIVERY_REDIS_URL:?DELIVERY_REDIS_URL is required}
+  API_KEY_DELIVERY_KEK_FILE: /run/secrets/delivery-keyring.json
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+  AUTH_CODE_SECRET: ${AUTH_CODE_SECRET:?AUTH_CODE_SECRET is required}
+  RISK_HMAC_SECRET: ${RISK_HMAC_SECRET:?RISK_HMAC_SECRET is required}
+  BFF_METADATA_SECRET: ${BFF_METADATA_SECRET:?BFF_METADATA_SECRET is required}
+  # 管理认证和两个 BFF 的签名域使用独立密钥，避免跨端复用。
+  ADMIN_AUTH_ENABLED: "true"
+  ADMIN_JWT_SECRET: ${ADMIN_JWT_SECRET:?ADMIN_JWT_SECRET is required}
+  ADMIN_CHALLENGE_HMAC_SECRET: ${ADMIN_CHALLENGE_HMAC_SECRET:?ADMIN_CHALLENGE_HMAC_SECRET is required}
+  ADMIN_RECOVERY_HMAC_SECRET: ${ADMIN_RECOVERY_HMAC_SECRET:?ADMIN_RECOVERY_HMAC_SECRET is required}
+  ADMIN_BFF_METADATA_SECRET: ${ADMIN_BFF_METADATA_SECRET:?ADMIN_BFF_METADATA_SECRET is required}
+  ADMIN_MFA_KEYRING_FILE: /run/secrets/admin-mfa-keyring.json
+  ADMIN_CHANNEL_KEYRING_FILE: /run/secrets/admin-channel-keyring.json
+  # 留空时允许任意公网 HTTPS 渠道目标；非空时使用逗号分隔的域名白名单。
+  ADMIN_CHANNEL_ALLOWED_HOSTS: ${ADMIN_CHANNEL_ALLOWED_HOSTS:-}
+  DISPOSABLE_EMAIL_DOMAINS_FILE: /run/config/disposable-email-domains.txt
+  EMAIL_PROVIDER: tencent-ses
+  EMAIL_VERIFICATION_REQUIRED: "true"
+  TENCENT_SES_SECRET_ID_FILE: /run/secrets/tencent-ses-secret-id
+  TENCENT_SES_SECRET_KEY_FILE: /run/secrets/tencent-ses-secret-key
+  TENCENT_SES_REGION: ap-guangzhou
+  TENCENT_SES_FROM_ADDRESS: ${TENCENT_SES_FROM_ADDRESS:?TENCENT_SES_FROM_ADDRESS is required}
+  TENCENT_SES_FROM_NAME: UnaAPI
+  TENCENT_SES_VERIFICATION_TEMPLATE_ID: ${TENCENT_SES_VERIFICATION_TEMPLATE_ID:?TENCENT_SES_VERIFICATION_TEMPLATE_ID is required}
+  TENCENT_SES_PASSWORD_RESET_TEMPLATE_ID: ${TENCENT_SES_PASSWORD_RESET_TEMPLATE_ID:?TENCENT_SES_PASSWORD_RESET_TEMPLATE_ID is required}
+  TENCENT_SES_TIMEOUT: 10s
+  CAPTCHA_ENFORCEMENT_ENABLED: "false"
+  CONSOLE_ORIGIN: ${CONSOLE_ORIGIN:?CONSOLE_ORIGIN is required}
+  CONSOLE_BASE_URL: ${CONSOLE_ORIGIN:?CONSOLE_ORIGIN is required}
+  TRUSTED_PROXY_CIDRS: ""
+  ACCESS_TOKEN_TTL: 15m
+  REFRESH_TOKEN_TTL: 720h
+  BCRYPT_COST: "12"
+  API_KEY_BCRYPT_COST: "12"
+  STORE_STARTUP_TIMEOUT: 10s
+
+services:
+  mysql:
+    image: ${MYSQL_IMAGE:?MYSQL_IMAGE is required}
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql-root-password
+      MYSQL_DATABASE: unaapi
+      MYSQL_USER: una
+      MYSQL_PASSWORD_FILE: /run/secrets/mysql-password
+      TZ: Asia/Shanghai
+    secrets:
+      - mysql-root-password
+      - mysql-password
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql-init.sql:/docker-entrypoint-initdb.d/01-unaapi.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$(cat /run/secrets/mysql-root-password) mysqladmin ping -h 127.0.0.1 --protocol=tcp -uroot --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    networks: [private]
+    logging: *default_logging
+
+  redis-gateway:
+    image: ${REDIS_IMAGE:?REDIS_IMAGE is required}
+    restart: unless-stopped
+    command:
+      - sh
+      - -ec
+      - |
+        password=$$(cat /run/secrets/redis-password)
+        umask 077
+        printf '%s\n' \
+          'bind 0.0.0.0' \
+          'protected-mode yes' \
+          'appendonly yes' \
+          'appendfsync everysec' \
+          "requirepass $$password" > /tmp/redis.conf
+        exec redis-server /tmp/redis.conf
+    secrets:
+      - source: gateway-redis-password
+        target: redis-password
+    volumes:
+      - redis-gateway-data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'redis-cli -a "$$(cat /run/secrets/redis-password)" --no-auth-warning ping | grep -q PONG'
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [private]
+    logging: *default_logging
+
+  redis-delivery:
+    image: ${REDIS_IMAGE:?REDIS_IMAGE is required}
+    restart: unless-stopped
+    command:
+      - sh
+      - -ec
+      - |
+        password=$$(cat /run/secrets/redis-password)
+        umask 077
+        printf '%s\n' \
+          'bind 0.0.0.0' \
+          'protected-mode yes' \
+          'appendonly yes' \
+          'appendfsync everysec' \
+          "requirepass $$password" > /tmp/redis.conf
+        exec redis-server /tmp/redis.conf
+    secrets:
+      - source: delivery-redis-password
+        target: redis-password
+    volumes:
+      - redis-delivery-data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'redis-cli -a "$$(cat /run/secrets/redis-password)" --no-auth-warning ping | grep -q PONG'
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [private]
+    logging: *default_logging
+
+  redis-newapi:
+    image: ${REDIS_IMAGE:?REDIS_IMAGE is required}
+    restart: unless-stopped
+    command:
+      - sh
+      - -ec
+      - |
+        password=$$(cat /run/secrets/redis-password)
+        umask 077
+        printf '%s\n' \
+          'bind 0.0.0.0' \
+          'protected-mode yes' \
+          'appendonly yes' \
+          'appendfsync everysec' \
+          "requirepass $$password" > /tmp/redis.conf
+        exec redis-server /tmp/redis.conf
+    secrets:
+      - source: newapi-redis-password
+        target: redis-password
+    volumes:
+      - redis-newapi-data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'redis-cli -a "$$(cat /run/secrets/redis-password)" --no-auth-warning ping | grep -q PONG'
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    networks: [private]
+    logging: *default_logging
+
+  newapi:
+    image: ${NEWAPI_IMAGE:?NEWAPI_IMAGE is required}
+    restart: unless-stopped
+    environment:
+      PORT: "3000"
+      SQL_DSN: ${NEWAPI_MYSQL_DSN:?NEWAPI_MYSQL_DSN is required}
+      REDIS_CONN_STRING: ${NEWAPI_REDIS_URL:?NEWAPI_REDIS_URL is required}
+      SESSION_SECRET: ${NEWAPI_SESSION_SECRET:?NEWAPI_SESSION_SECRET is required}
+      UNA_INTERNAL_PROVISION_TOKEN: ${NEWAPI_MACHINE_CREDENTIAL:?NEWAPI_MACHINE_CREDENTIAL is required}
+      UNA_TOKEN_RECOVERY_KEK_B64: ${NEWAPI_RECOVERY_KEK_B64:?NEWAPI_RECOVERY_KEK_B64 is required}
+      UNA_TOKEN_RECOVERY_KEK_VERSION: initial-v1
+      UNA_TOKEN_RECOVERY_TTL: 24h
+      ERROR_LOG_ENABLED: "false"
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql: {condition: service_healthy}
+      redis-newapi: {condition: service_healthy}
+    # NewAPI 必须保留 private 内网入口，同时通过 egress 访问真实上游；不发布任何端口。
+    networks: [private, egress]
+    logging: *default_logging
+
+  bootstrap-newapi:
+    profiles: [ops]
+    image: ${RUNNER_IMAGE:?RUNNER_IMAGE is required}
+    entrypoint: ["/bin/bash", "/ops/bootstrap-newapi.sh"]
+    environment:
+      NEWAPI_URL: http://newapi:3000
+      NEWAPI_ROOT_USERNAME: una-root
+      NEWAPI_ROOT_PASSWORD_FILE: /run/secrets/newapi-root-password
+    secrets:
+      - newapi-root-password
+    volumes:
+      - ./bootstrap-newapi.sh:/ops/bootstrap-newapi.sh:ro
+    depends_on:
+      newapi: {condition: service_started}
+    networks: [private]
+    logging: *default_logging
+
+  migrate:
+    image: ${BUSINESS_IMAGE:?BUSINESS_IMAGE is required}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export LC_ALL=C
+        set -- /app/migrations/*.sql
+        [ -f "$$1" ] || { echo 'No migration SQL files' >&2; exit 1; }
+        stage=$$(mktemp -d)
+        trap 'rm -rf "$$stage"' EXIT
+        # Each file retains the original timeout, SQL and ledger handling.
+        for file in "$$@"; do
+          name=$${file##*/}
+          ln -s "$$file" "$$stage/$$name"
+          /usr/local/bin/una-migrate -dir "$$stage"
+          rm "$$stage/$$name"
+        done
+    environment:
+      MYSQL_DSN: ${BUSINESS_MYSQL_DSN:?BUSINESS_MYSQL_DSN is required}
+    depends_on:
+      mysql: {condition: service_healthy}
+    networks: [private]
+    logging: *default_logging
+
+  bootstrap-admin:
+    profiles: [ops]
+    <<: *backend_security
+    image: ${BUSINESS_IMAGE:?BUSINESS_IMAGE is required}
+    entrypoint: ["/usr/local/bin/una-admin-bootstrap"]
+    environment:
+      MYSQL_DSN: ${BUSINESS_MYSQL_DSN:?BUSINESS_MYSQL_DSN is required}
+      ADMIN_BOOTSTRAP_EMAIL_FILE: /run/secrets/admin-bootstrap-email
+      ADMIN_BOOTSTRAP_PASSWORD_FILE: /run/secrets/admin-bootstrap-password
+      ADMIN_BOOTSTRAP_ADOPT_EXISTING: ${ADMIN_BOOTSTRAP_ADOPT_EXISTING:-false}
+    secrets:
+      - admin-bootstrap-email
+      - admin-bootstrap-password
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [private]
+    logging: *default_logging
+
+  # 发布门槛：仅在 `smoke` profile 下运行，使用既有测试账号验证 BFF、Business、Worker 与 NewAPI 的跨进程契约。
+  smoke:
+    profiles: [smoke]
+    <<: *backend_security
+    image: ${RUNNER_IMAGE:?RUNNER_IMAGE is required}
+    entrypoint: ["/bin/bash", "/ops/smoke.sh"]
+    environment:
+      CONSOLE_URL: http://console:3000
+      CONSOLE_ORIGIN: ${CONSOLE_ORIGIN:?CONSOLE_ORIGIN is required}
+      ADMIN_URL: http://admin:3000
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?ADMIN_ORIGIN is required}
+      BUSINESS_URL: http://business-api:8081
+      NEWAPI_URL: http://newapi:3000
+      SMOKE_USER_EMAIL_FILE: /run/secrets/smoke-user-email
+      SMOKE_USER_PASSWORD_FILE: /run/secrets/smoke-user-password
+      ADMIN_BOOTSTRAP_EXPECTED: ${ADMIN_BOOTSTRAP_EXPECTED:-false}
+      ADMIN_BOOTSTRAP_EMAIL_FILE: /run/secrets/admin-bootstrap-email
+      ADMIN_BOOTSTRAP_PASSWORD_FILE: /run/secrets/admin-bootstrap-password
+    secrets:
+      - smoke-user-email
+      - smoke-user-password
+      - admin-bootstrap-email
+      - admin-bootstrap-password
+    volumes:
+      - ./smoke.sh:/ops/smoke.sh:ro
+    depends_on:
+      business-api: {condition: service_started}
+      worker: {condition: service_started}
+      console: {condition: service_started}
+      admin: {condition: service_started}
+      newapi: {condition: service_started}
+    networks: [private, frontend]
+    logging: *default_logging
+
+  business-api:
+    <<: *backend_security
+    image: ${BUSINESS_IMAGE:?BUSINESS_IMAGE is required}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    environment:
+      <<: *business_environment
+      UNA_IMAGE_API_ENABLED: ${UNA_IMAGE_API_ENABLED:-false}
+      UNAAPI_KEY_HMAC_SECRET: ${API_KEY_HMAC_SECRET:?API_KEY_HMAC_SECRET is required}
+      UNAAPI_KEY_HMAC_VERSION: ${API_KEY_HMAC_VERSION:-v1}
+      UNAAPI_KEY_HMAC_PREVIOUS_SECRET: ${API_KEY_HMAC_PREVIOUS_SECRET:-}
+      UNAAPI_KEY_HMAC_PREVIOUS_VERSION: ${API_KEY_HMAC_PREVIOUS_VERSION:-}
+      CHANNEL_ADOPTION_NEWAPI_SCHEMA: ${CHANNEL_ADOPTION_NEWAPI_SCHEMA:-}
+      # 微信登录需显式开启；缺失或 false 时服务端和 Console 都保持关闭。
+      WECHAT_LOGIN_ENABLED: ${WECHAT_LOGIN_ENABLED:-false}
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+      WECHAT_REDIRECT_URI: ${WECHAT_REDIRECT_URI:-}
+    secrets:
+      - tencent-ses-secret-id
+      - tencent-ses-secret-key
+    volumes:
+      - ${SECRETS_DIR:?SECRETS_DIR is required}/delivery-keyring.json:/run/secrets/delivery-keyring.json:ro
+      - ${SECRETS_DIR:?SECRETS_DIR is required}/admin-mfa-keyring.json:/run/secrets/admin-mfa-keyring.json:ro
+      - ${SECRETS_DIR:?SECRETS_DIR is required}/admin-channel-keyring.json:/run/secrets/admin-channel-keyring.json:ro
+      - ./disposable-email-domains.txt:/run/config/disposable-email-domains.txt:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis-gateway: {condition: service_healthy}
+      redis-delivery: {condition: service_healthy}
+    networks: [private, frontend]
+
+  worker:
+    <<: *backend_security
+    image: ${BUSINESS_IMAGE:?BUSINESS_IMAGE is required}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    entrypoint: ["/usr/local/bin/una-worker"]
+    environment:
+      <<: *business_environment
+      # Worker 不持有 Admin JWT、challenge、recovery 或 BFF 签名密钥。
+      ADMIN_AUTH_ENABLED: "false"
+      ADMIN_JWT_SECRET: ""
+      ADMIN_CHALLENGE_HMAC_SECRET: ""
+      ADMIN_RECOVERY_HMAC_SECRET: ""
+      ADMIN_BFF_METADATA_SECRET: ""
+      ADMIN_MFA_KEYRING_FILE: ""
+      ADMIN_CHANNEL_ALLOWED_HOSTS: ""
+      UNAAPI_KEY_HMAC_SECRET: ${API_KEY_HMAC_SECRET:?API_KEY_HMAC_SECRET is required}
+      UNAAPI_KEY_HMAC_VERSION: ${API_KEY_HMAC_VERSION:-v1}
+      ADMIN_CHANNEL_KEYRING_FILE: /run/secrets/admin-channel-keyring.json
+      NEWAPI_INTERNAL_BASE_URL: http://newapi:3000
+      NEWAPI_INTERNAL_MACHINE_CREDENTIAL: ${NEWAPI_MACHINE_CREDENTIAL:?NEWAPI_MACHINE_CREDENTIAL is required}
+      NEWAPI_OWNER_USER_ID: "1"
+      NEWAPI_TOKEN_PROTECTIVE_QUOTA: ${NEWAPI_TOKEN_PROTECTIVE_QUOTA:?NEWAPI_TOKEN_PROTECTIVE_QUOTA is required}
+      NEWAPI_INTERNAL_TIMEOUT: 5s
+      OUTBOX_POLL_INTERVAL: 500ms
+      OUTBOX_BATCH_SIZE: "50"
+      OUTBOX_LOCK_TIMEOUT: 30s
+      OUTBOX_MAX_ATTEMPTS: "8"
+      OUTBOX_BASE_BACKOFF: 1s
+      OUTBOX_MAX_BACKOFF: 5m
+      WORKER_STARTUP_TIMEOUT: 10s
+      REDIS_WALLET_BALANCE_PREFIX: "una:wallet_balance:"
+      WALLET_CACHE_TTL: 30s
+      WALLET_RECONCILE_INTERVAL: 10s
+      REDIS_USER_STATUS_PREFIX: "una:user_status:"
+      USER_STATUS_CACHE_TTL: 30s
+      USER_STATUS_RECONCILE_INTERVAL: 10s
+    # worker 继承 business_environment，其中声明了 SES 的 `_FILE` 路径；
+    # 不挂载这两个文件时进程能启动，但任何邮件路径都会在运行期才失败。
+    secrets:
+      - tencent-ses-secret-id
+      - tencent-ses-secret-key
+    volumes:
+      - ${SECRETS_DIR:?SECRETS_DIR is required}/delivery-keyring.json:/run/secrets/delivery-keyring.json:ro
+      - ${SECRETS_DIR:?SECRETS_DIR is required}/admin-channel-keyring.json:/run/secrets/admin-channel-keyring.json:ro
+      - ./disposable-email-domains.txt:/run/config/disposable-email-domains.txt:ro
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      newapi: {condition: service_started}
+      redis-gateway: {condition: service_healthy}
+      redis-delivery: {condition: service_healthy}
+    networks: [private]
+
+  # 计费三进程仍是静态候选：NewAPI 固定 fork 的只读日志端点完成并通过运行验收前，不启用 billing-candidate profile。
+  billing-ingest:
+    <<: *backend_security
+    profiles: [billing-candidate]
+    image: ${BUSINESS_IMAGE:?BUSINESS_IMAGE is required}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    entrypoint: ["/usr/local/bin/una-billing-ingest-worker"]
+    environment:
+      MYSQL_DSN: ${BUSINESS_MYSQL_DSN:?BUSINESS_MYSQL_DSN is required}
+      NEWAPI_INTERNAL_BASE_URL: http://newapi:3000
+      NEWAPI_INTERNAL_MACHINE_CREDENTIAL_FILE: /run/secrets/newapi-machine-credential
+      NEWAPI_INTERNAL_LOG_TIMEOUT: 10s
+      WORKER_STARTUP_TIMEOUT: 10s
+      INGEST_OVERLAP_SECONDS: "300"
+      INGEST_PAGE_SIZE: "200"
+      INGEST_POLL_INTERVAL: 60s
+      INGEST_SWEEP_INTERVAL: 6h
+      INGEST_HOLD_MAX_RETRY: "12"
+      INGEST_HOLD_BATCH_SIZE: "100"
+      INGEST_HOLD_RETRY_INTERVAL: 5m
+    secrets:
+      - newapi-machine-credential
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      newapi: {condition: service_started}
+    networks: [private]
+
+  billing-settlement:
+    <<: *backend_security
+    profiles: [billing-candidate]
+    image: ${BUSINESS_IMAGE:?BUSINESS_IMAGE is required}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    entrypoint: ["/usr/local/bin/una-billing-settlement-worker"]
+    environment:
+      MYSQL_DSN: ${BUSINESS_MYSQL_DSN:?BUSINESS_MYSQL_DSN is required}
+      WORKER_STARTUP_TIMEOUT: 10s
+      SETTLEMENT_POLL_INTERVAL: 2s
+      SETTLEMENT_BATCH_SIZE: "100"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    networks: [private]
+
+  billing-reconcile:
+    <<: *backend_security
+    profiles: [billing-candidate]
+    image: ${BUSINESS_IMAGE:?BUSINESS_IMAGE is required}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    entrypoint: ["/usr/local/bin/una-billing-reconcile-worker"]
+    environment:
+      MYSQL_DSN: ${BUSINESS_MYSQL_DSN:?BUSINESS_MYSQL_DSN is required}
+      NEWAPI_INTERNAL_BASE_URL: http://newapi:3000
+      NEWAPI_INTERNAL_MACHINE_CREDENTIAL_FILE: /run/secrets/newapi-machine-credential
+      NEWAPI_INTERNAL_LOG_TIMEOUT: 10s
+      WORKER_STARTUP_TIMEOUT: 10s
+      RECONCILE_PAGE_SIZE: "200"
+      RECONCILE_LOCAL_LIMIT: "2000"
+      RECONCILE_SOURCE_WINDOW: 24h
+      RECONCILE_INGEST_STALE_AFTER: 10m
+      RECONCILE_INTERVAL: 30m
+    secrets:
+      - newapi-machine-credential
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      newapi: {condition: service_started}
+    networks: [private]
+  console:
+    <<: *backend_security
+    image: ${CONSOLE_IMAGE:?CONSOLE_IMAGE is required}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      BUSINESS_API_URL: http://business-api:8081
+      BFF_METADATA_SECRET: ${BFF_METADATA_SECRET:?BFF_METADATA_SECRET is required}
+      TRUST_PROXY_CLIENT_IP: "true"
+      CONSOLE_ORIGIN: ${CONSOLE_ORIGIN:?CONSOLE_ORIGIN is required}
+      # Playground BFF 仅通过 frontend 内网访问网关，避免绕行公网入口。
+      UNA_API_BASE_URL: http://gateway:8080
+      COOKIE_SECURE: "false"
+      NEXT_PUBLIC_EMAIL_VERIFICATION_REQUIRED: "true"
+      NEXT_PUBLIC_WECHAT_LOGIN_ENABLED: ${NEXT_PUBLIC_WECHAT_LOGIN_ENABLED:-false}
+      NEXT_PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?PUBLIC_SITE_URL is required}
+    ports:
+      - "127.0.0.1:${CONSOLE_PORT:-13000}:3000"
+    depends_on:
+      business-api: {condition: service_started}
+    networks: [frontend]
+
+  admin:
+    <<: *backend_security
+    image: ${ADMIN_IMAGE:?ADMIN_IMAGE is required}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+      BUSINESS_API_URL: http://business-api:8081
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:?ADMIN_ORIGIN is required}
+      ADMIN_COOKIE_SECURE: "false"
+      ADMIN_BFF_METADATA_SECRET: ${ADMIN_BFF_METADATA_SECRET:?ADMIN_BFF_METADATA_SECRET is required}
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-14000}:3000"
+    depends_on:
+      business-api: {condition: service_started}
+    networks: [frontend]
+
+networks:
+  private:
+    internal: true
+  frontend:
+  egress:
+
+volumes:
+  mysql-data:
+  redis-gateway-data:
+  redis-delivery-data:
+  redis-newapi-data:
+
+secrets:
+  mysql-root-password:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/mysql-root-password
+  mysql-password:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/mysql-password
+  gateway-redis-password:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/gateway-redis-password
+  delivery-redis-password:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/delivery-redis-password
+  newapi-redis-password:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/newapi-redis-password
+  newapi-root-password:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/newapi-root-password
+  newapi-machine-credential:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/newapi-machine-credential
+  tencent-ses-secret-id:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/tencent-ses-secret-id
+  tencent-ses-secret-key:
+    file: ${SECRETS_DIR:?SECRETS_DIR is required}/tencent-ses-secret-key
+  admin-bootstrap-email:
+    file: ${ADMIN_BOOTSTRAP_EMAIL_FILE:?ADMIN_BOOTSTRAP_EMAIL_FILE is required}
+  admin-bootstrap-password:
+    file: ${ADMIN_BOOTSTRAP_PASSWORD_FILE:?ADMIN_BOOTSTRAP_PASSWORD_FILE is required}
+  smoke-user-email:
+    file: ${SMOKE_USER_EMAIL_FILE:?SMOKE_USER_EMAIL_FILE is required}
+  smoke-user-password:
+    file: ${SMOKE_USER_PASSWORD_FILE:?SMOKE_USER_PASSWORD_FILE is required}

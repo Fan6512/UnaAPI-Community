@@ -1,0 +1,8 @@
+modules:
+  http_2xx_3xx_4xx:
+    prober: http
+    timeout: 5s
+    http:
+      method: GET
+      preferred_ip_protocol: ip4
+      valid_status_codes: [200, 201, 202, 204, 301, 302, 304, 400, 401, 403, 404]

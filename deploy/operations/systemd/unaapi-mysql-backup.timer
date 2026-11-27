@@ -1,0 +1,11 @@
+[Unit]
+Description=每天执行 UnaAPI MySQL 加密全量备份
+
+[Timer]
+OnCalendar=*-*-* 02:15:00
+RandomizedDelaySec=10m
+Persistent=true
+Unit=unaapi-mysql-backup.service
+
+[Install]
+WantedBy=timers.target

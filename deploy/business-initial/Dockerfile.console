@@ -1,0 +1,33 @@
+ARG NODE_IMAGE
+FROM ${NODE_IMAGE} AS builder
+
+ARG NEXT_PUBLIC_WECHAT_LOGIN_ENABLED=false
+
+ENV PNPM_HOME=/pnpm \
+    PATH=/pnpm:$PATH \
+    NEXT_TELEMETRY_DISABLED=1 \
+    NEXT_PUBLIC_WECHAT_LOGIN_ENABLED=${NEXT_PUBLIC_WECHAT_LOGIN_ENABLED}
+WORKDIR /src
+RUN corepack enable && corepack prepare pnpm@11.7.0 --activate
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/console/package.json apps/console/package.json
+RUN pnpm install --frozen-lockfile --filter @unaapi/console...
+
+COPY apps/console apps/console
+RUN pnpm --filter @unaapi/console build
+
+FROM ${NODE_IMAGE}
+ENV NODE_ENV=production \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000 \
+    NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app
+
+COPY --from=builder --chown=node:node /src/apps/console/.next/standalone ./
+COPY --from=builder --chown=node:node /src/apps/console/.next/static ./apps/console/.next/static
+COPY --from=builder --chown=node:node /src/apps/console/public ./apps/console/public
+
+USER node
+EXPOSE 3000
+CMD ["sh", "-ec", "if [ -f apps/console/server.js ]; then exec node apps/console/server.js; fi; exec node server.js"]

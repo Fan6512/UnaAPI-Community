@@ -1,0 +1,39 @@
+global
+  log stdout format raw local0
+  maxconn 4096
+  user haproxy
+  group haproxy
+
+defaults
+  log global
+  mode tcp
+  option tcplog
+  timeout connect 1s
+  timeout client 1h
+  timeout server 1h
+  timeout check 1s
+  retries 2
+
+resolvers docker
+  nameserver docker 127.0.0.11:53
+  resolve_retries 3
+  timeout resolve 1s
+  timeout retry 1s
+  hold valid 10s
+
+frontend unaapi_redis_stable
+  bind 0.0.0.0:6379
+  default_backend unaapi_redis_master
+
+backend unaapi_redis_master
+  option tcp-check
+  tcp-check connect
+  tcp-check send AUTH\ __REDIS_PASSWORD__\r\n
+  tcp-check expect string +OK
+  tcp-check send INFO\ replication\r\n
+  tcp-check expect string role:master
+  tcp-check send QUIT\r\n
+  tcp-check expect string +OK
+  default-server inter 1s fastinter 500ms downinter 500ms fall 2 rise 5
+  server redis-master redis-master:6379 check resolvers docker init-addr libc,none on-marked-down shutdown-sessions
+  server redis-replica redis-replica:6379 check resolvers docker init-addr libc,none on-marked-down shutdown-sessions

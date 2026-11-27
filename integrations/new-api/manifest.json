@@ -1,0 +1,41 @@
+{
+  "schema_version": 2,
+  "upstream": {
+    "repository": "https://github.com/QuantumNous/new-api.git",
+    "commit": "7d8b91268dab69d7150f345c448b5e250163146a",
+    "tag": "v1.0.0-rc.46"
+  },
+  "fork": {
+    "contract_version": "una-internal-contracts.v1",
+    "local_branch": "codex/una-img002-prd",
+    "commit": "6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+    "tree": "731676c1f9c63c7f9773d6b80bb80934da37f5d9",
+    "contracts": [
+      "una-token-provision.v1",
+      "una-channel-mirror.v2",
+      "una-billing-logs.v2"
+    ]
+  },
+  "distribution": {
+    "deploy_frontend": false,
+    "retain": [
+      "LICENSE",
+      "NOTICE",
+      "THIRD-PARTY-LICENSES.md"
+    ],
+    "source_offer_required": true
+  },
+  "verification": {
+    "candidate_evidence": ".ai/evidence/2026-11-24-img-002-pr-d/results/verification.json",
+    "materialize_evidence": ".ai/evidence/2026-11-24-img-002-pr-d/results/verification.json",
+    "production_release": "NOT_AUTHORIZED;NOT_DEPLOYED",
+    "remote_main": "NOT_ASSUMED;FIXED_UPSTREAM_ONLY"
+  },
+  "artifacts": [
+    {
+      "file": "fork-candidate.bundle",
+      "format": "git-bundle",
+      "sha256": "d7dbc11b97cc6b29d510fd0e42e86a3c945a512dac6002614bf0fe51639d2cb1"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+route:
+  receiver: blocked_external
+  group_by: ["alertname", "job"]
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  # 外部接收器和 Secret 必须在部署环境提供；空 receiver 明确表示尚未完成送达验收。
+  - name: blocked_external

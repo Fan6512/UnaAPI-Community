@@ -1,0 +1,38 @@
+services:
+  redis:
+    image: "${REDIS_IMAGE:-redis:7.4-alpine}"
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 1s
+      retries: 30
+  newapi:
+    image: "${NEWAPI_FAKE_IMAGE:-nginx:1.27-alpine}"
+    volumes:
+      - ./tests/fake-newapi.conf:/etc/nginx/conf.d/default.conf:ro
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.poc
+      args:
+        OPENRESTY_IMAGE: "${OPENRESTY_IMAGE:-openresty/openresty:1.27.1.2-0-alpine-fat}"
+    environment:
+      UNAAPI_KEY_HMAC_SECRET: 0123456789abcdef0123456789abcdef
+      UNAAPI_KEY_HMAC_VERSION: v2
+      UNAAPI_KEY_HMAC_PREVIOUS_SECRET: abcdef0123456789abcdef0123456789
+      UNAAPI_KEY_HMAC_PREVIOUS_VERSION: v1
+      UNA_REDIS_HOST: redis
+      UNA_REDIS_PORT: "6379"
+      UNA_REDIS_CONNECT_TIMEOUT_MS: "50"
+      UNA_REDIS_READ_TIMEOUT_MS: "100"
+      REDIS_API_KEY_PREFIX: "una:{apikey}:lookup:"
+      REDIS_USER_STATUS_PREFIX: "una:user_status:"
+      REDIS_WALLET_BALANCE_PREFIX: "una:wallet_balance:"
+    depends_on:
+      redis:
+        condition: service_healthy
+      newapi:
+        condition: service_started
+    ports:
+      - "127.0.0.1:18080:8080"

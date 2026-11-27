@@ -1,0 +1,17 @@
+[Unit]
+Description=UnaAPI MySQL 加密全量备份
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/unaapi/ops/operations.env
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/unaapi/ops/operations.env
+ExecStart=/usr/bin/env bash /opt/unaapi-ops/bin/mysql-backup.sh
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=1h

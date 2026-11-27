@@ -1,0 +1,18 @@
+bind 0.0.0.0
+protected-mode yes
+port 26379
+daemonize no
+supervised no
+logfile ""
+dir /sentinel-state
+
+requirepass __REDIS_PASSWORD__
+sentinel resolve-hostnames yes
+sentinel announce-hostnames yes
+sentinel announce-ip __SENTINEL_HOST__
+sentinel announce-port 26379
+sentinel monitor unaapi-primary redis-master 6379 2
+sentinel auth-pass unaapi-primary __REDIS_PASSWORD__
+sentinel down-after-milliseconds unaapi-primary 5000
+sentinel failover-timeout unaapi-primary 60000
+sentinel parallel-syncs unaapi-primary 1

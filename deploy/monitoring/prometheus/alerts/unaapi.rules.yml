@@ -1,0 +1,215 @@
+groups:
+  - name: unaapi-platform
+    rules:
+      - alert: UnaAPIInstanceDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "UnaAPI 监控目标不可达"
+          description: "{{ $labels.job }} / {{ $labels.instance }} 已不可达超过 2 分钟。"
+
+      - alert: UnaAPIRootDiskHigh
+        expr: (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}) * 100 > 85
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "UnaAPI 根盘使用率过高"
+          description: "根盘使用率超过 85%，需要清理或扩容。"
+
+      - alert: UnaAPIMysqlBackupStale
+        expr: time() - unaapi_backup_last_success_timestamp_seconds > 93600
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "UnaAPI 数据库备份过期"
+          description: "最近成功全量备份已经超过 26 小时。"
+
+      - alert: UnaAPIOpsMetricsMissing
+        expr: absent(unaapi_backup_last_success_timestamp_seconds)
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "UnaAPI 运维 textfile 指标缺失"
+          description: "node_exporter 没有采集到 deploy/operations/health-check.sh 输出的指标。"
+
+      - alert: UnaAPIRestoreVerifyStale
+        expr: time() - unaapi_restore_verify_last_success_timestamp_seconds > 604800
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "UnaAPI 恢复校验过期"
+          description: "最近一次恢复校验已经超过 7 天。"
+
+      - alert: UnaAPIRedisRejectedConnections
+        expr: increase(redis_rejected_connections_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis 出现拒绝连接"
+          description: "{{ $labels.instance }} 最近 5 分钟出现拒绝连接。"
+
+      - alert: UnaAPIMysqlTooManyConnections
+        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MySQL 连接数偏高"
+          description: "MySQL 当前连接数超过 max_connections 的 80%。"
+
+      - alert: UnaAPIContainerRestarting
+        expr: changes(container_start_time_seconds{name!=""}[10m]) > 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "UnaAPI 容器频繁重启"
+          description: "{{ $labels.name }} 在 10 分钟内多次重启。"
+
+  - name: unaapi-business
+    rules:
+      - alert: UnaAPIBusinessMetricsMissing
+        expr: absent(unaapi_business_build_info{job="business-api"})
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Business API 指标缺失"
+          description: "Prometheus 已连续 2 分钟没有收到 Business API 指标契约。"
+          runbook: "deploy/monitoring/README.md#business-api-指标缺失"
+
+      - alert: UnaAPIBusinessSnapshotFailed
+        expr: unaapi_business_snapshot_success{job="business-api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Business API 业务快照失败"
+          description: "指标端点可访问，但持久化业务状态读取已连续失败 2 分钟。"
+          runbook: "deploy/monitoring/README.md#业务快照失败"
+
+      - alert: UnaAPIBillingSettlementBacklog
+        expr: unaapi_billing_unbilled_requests{job="business-api"} > 0 and unaapi_billing_oldest_unbilled_age_seconds{job="business-api"} > 600
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "计费结算持续积压"
+          description: "存在未结算请求，最老一条已超过 10 分钟且持续 5 分钟。"
+          runbook: "deploy/monitoring/README.md#计费结算积压"
+
+      - alert: UnaAPIPaymentCreditBacklog
+        expr: unaapi_payment_paid_uncredited_orders{job="business-api"} > 0 and unaapi_payment_oldest_paid_uncredited_age_seconds{job="business-api"} > 300
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "已支付订单未及时入账"
+          description: "存在 paid 未 credited 订单，最老一笔已超过 5 分钟。"
+          runbook: "deploy/monitoring/README.md#支付入账积压"
+
+      - alert: UnaAPIBillingIngestDeadLetter
+        expr: unaapi_billing_ingest_dead_letters{job="business-api"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "计费摄取出现死信"
+          description: "至少一条计费摄取记录已进入 dead letter。"
+          runbook: "deploy/monitoring/README.md#计费摄取死信"
+
+      - alert: UnaAPIOutboxDeadLetter
+        expr: unaapi_outbox_dead_letter_events{job="business-api"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "业务 outbox 出现死信"
+          description: "至少一个业务 outbox 事件已进入 dead letter。"
+          runbook: "deploy/monitoring/README.md#outbox-死信"
+
+      - alert: UnaAPIChannelMirrorDrift
+        expr: unaapi_channel_mirror_drift{job="business-api"} > 0 and unaapi_channel_oldest_mirror_drift_age_seconds{job="business-api"} > 60
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "渠道镜像未收敛"
+          description: "活动渠道映射与 NewAPI 镜像已超过 60 秒未收敛。"
+          runbook: "deploy/monitoring/README.md#渠道镜像漂移"
+
+      - alert: UnaAPIBillingIngestStale
+        expr: unaapi_billing_ingest_last_success_age_seconds{job="business-api"} < 0 or unaapi_billing_ingest_last_success_age_seconds{job="business-api"} > 600
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "计费摄取长期无成功记录"
+          description: "计费摄取尚未初始化或最近成功已超过 10 分钟；需结合上游日志边界判断。"
+          runbook: "deploy/monitoring/README.md#计费摄取陈旧"
+
+      - alert: UnaAPIBusinessHighErrorRate
+        expr: sum(increase(unaapi_business_http_errors_total[5m])) / clamp_min(sum(increase(unaapi_business_http_requests_total[5m])), 1) > 0.05 and sum(increase(unaapi_business_http_requests_total[5m])) >= 20
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Business API 5xx 比例过高"
+          description: "最近 5 分钟至少 20 个请求，5xx 比例持续超过 5%。"
+          runbook: "deploy/monitoring/README.md#business-api-高错误率"
+
+      - alert: UnaAPIReferralPreviousDayIncomplete
+        expr: unaapi_referral_previous_day_incomplete_after_0030{job="business-api"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "前一日邀请返利未按时完成"
+          description: "Asia/Shanghai 00:30 后仍有前一业务日的 worker 合格日结未完成。"
+          runbook: "deploy/monitoring/README.md#邀请返利日结未完成"
+
+      - alert: UnaAPIReferralSettlementBacklog
+        expr: unaapi_referral_incomplete_settlements{job="business-api"} > 0 and unaapi_referral_oldest_incomplete_age_seconds{job="business-api"} > 600
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "邀请返利日结持续积压"
+          description: "存在 worker 合格日结，最老一项超过 10 分钟且持续 5 分钟仍未完成。"
+          runbook: "deploy/monitoring/README.md#邀请返利日结积压"
+
+      - alert: UnaAPIReferralRetryBacklog
+        expr: unaapi_referral_retry_backlog{job="business-api"} > 0 and unaapi_referral_oldest_retry_age_seconds{job="business-api"} > 300
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "邀请返利重试积压"
+          description: "存在 retryable_failed 日结，最老一项超过 5 分钟。"
+          runbook: "deploy/monitoring/README.md#邀请返利重试积压"
+
+      - alert: UnaAPIReferralManualReviewGrowing
+        expr: increase(unaapi_referral_manual_review_total{job="business-api"}[15m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "邀请返利人工审查增长"
+          description: "最近 15 分钟出现新的 manual_review 日结目标。"
+          runbook: "deploy/monitoring/README.md#邀请返利人工审查"
+
+      - alert: UnaAPIWalletInvariantFailure
+        expr: unaapi_wallet_invariant_failures{job="business-api"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "钱包持久化不变量失败"
+          description: "钱包来源投影或支付资金守恒事实不一致。"
+          runbook: "deploy/monitoring/README.md#钱包不变量失败"

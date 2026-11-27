@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UnaAPI Design Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --canvas: #eeefe9; --surface-soft: #e5e7e0; --surface-card: #ffffff;
+  --surface-dark: #23251d; --ink: #23251d; --body: #4d4f46; --muted: #6c6e63;
+  --ash: #9b9c92; --stone: #b6b7af; --hairline: #bfc1b7; --hairline-soft: #dcdfd2;
+  --primary: #f7a501; --primary-pressed: #dd9001; --on-primary: #23251d;
+  --success: #2c8c66; --success-soft: #d9eddf; --danger: #cd4239; --danger-soft: #f7d6d3;
+  --warn-soft: #fdf6e5; --warn-ink: #946200; --info-soft: #dceaf6; --info-ink: #1d4ed8;
+  --note-soft: #e7d8ee; --note-ink: #7c44a6;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--body); font-family: var(--font-sans); font-size: 14px; -webkit-font-smoothing: antialiased; }
+.page { max-width: 1280px; margin: 0 auto; padding: 48px 32px; display: grid; gap: 64px; }
+.section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--ash); font-family: var(--font-mono); margin: 0 0 24px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.col { display: grid; gap: 12px; }
+/* Color swatches */
+.swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px,1fr)); gap: 10px; }
+.swatch { border-radius: 6px; overflow: hidden; border: 1px solid var(--hairline-soft); }
+.swatch__color { height: 64px; }
+.swatch__label { padding: 8px 10px; background: var(--surface-card); }
+.swatch__name { font-size: 11px; font-weight: 700; color: var(--ink); display: block; }
+.swatch__hex  { font-size: 10px; color: var(--muted); font-family: var(--font-mono); display: block; margin-top: 2px; }
+/* Typography specimens */
+.type-row { display: grid; gap: 8px; }
+.type-spec { display: flex; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--hairline-soft); }
+.type-spec:last-child { border: 0; }
+.type-meta { font-size: 10px; color: var(--ash); font-family: var(--font-mono); min-width: 140px; }
+/* Buttons */
+.btn { border: 0; border-radius: 6px; min-height: 40px; padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-sans); }
+.btn-primary  { background: var(--primary); color: var(--on-primary); }
+.btn-secondary{ background: var(--surface-soft); color: var(--ink); border: 1px solid var(--hairline); }
+.btn-dark     { background: var(--surface-dark); color: #fff; }
+.btn-outline  { background: var(--surface-card); color: var(--ink); border: 1px solid var(--hairline); }
+.btn-danger   { background: var(--danger-soft); color: var(--danger); border: 1px solid #f0b8b4; }
+.btn-sm       { min-height: 32px; font-size: 12px; padding: 0 12px; }
+/* Inputs */
+.input-demo { display: grid; gap: 6px; max-width: 320px; }
+.input-demo label { font-size: 12px; font-weight: 600; color: var(--ink); }
+.input-demo input { width: 100%; height: 44px; border: 1px solid var(--hairline); border-radius: 6px; padding: 0 12px; background: var(--surface-card); color: var(--ink); font-size: 14px; font-family: var(--font-sans); outline: none; }
+.input-demo input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(35,37,29,.08); }
+/* Status pills */
+.pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
+.pill-active   { background: var(--success-soft); color: var(--success); }
+.pill-danger   { background: var(--danger-soft);  color: var(--danger); }
+.pill-warn     { background: var(--warn-soft);     color: var(--warn-ink); }
+.pill-info     { background: var(--info-soft);     color: var(--info-ink); }
+.pill-neutral  { background: var(--surface-soft);  color: var(--ash); }
+.pill-note     { background: var(--note-soft);     color: var(--note-ink); }
+/* Cards */
+.card { background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 8px; overflow: hidden; }
+.card-body { padding: 20px; }
+.card-heading { padding: 0 20px; height: 52px; border-bottom: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--ink); }
+/* Sidebar preview */
+.sidebar-preview { width: 200px; background: var(--surface-dark); border-radius: 8px; padding: 16px 0; }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 36px; font-size: 13px; color: #9b9c92; cursor: default; margin: 2px 8px; border-radius: 6px; }
+.sidebar-item.active { background: rgba(247,165,1,.12); color: var(--primary); border-left: 3px solid var(--primary); padding-left: 11px; }
+.sidebar-item .icon { font-size: 15px; }
+/* Alerts / callouts */
+.alert { padding: 12px 16px; border-radius: 8px; display: grid; gap: 4px; }
+.alert-title { font-size: 12px; font-weight: 700; }
+.alert-body  { font-size: 12px; line-height: 1.6; }
+.alert-success { background: var(--success-soft); border: 1px solid #b0dbc8; }
+.alert-success .alert-title, .alert-success .alert-body { color: var(--success); }
+.alert-danger  { background: var(--danger-soft);  border: 1px solid #f0b8b4; }
+.alert-danger  .alert-title, .alert-danger  .alert-body { color: var(--danger); }
+.alert-warn    { background: var(--warn-soft);     border: 1px solid #f5dfa8; }
+.alert-warn    .alert-title, .alert-warn    .alert-body { color: var(--warn-ink); }
+.alert-info    { background: var(--info-soft);     border: 1px solid #a8c8ea; }
+.alert-info    .alert-title, .alert-info    .alert-body { color: var(--info-ink); }
+/* Code block */
+.code-block { background: var(--surface-dark); border-radius: 8px; padding: 18px 20px; overflow-x: auto; }
+.code-block code { color: #e8e9e3; font: 13px/1.75 var(--font-mono); white-space: pre; }
+/* Eyebrow */
+.eyebrow { font: 700 11px/1.2 var(--font-mono); letter-spacing: .16em; color: var(--ash); text-transform: uppercase; }
+/* metric card */
+.metric { padding: 20px; display: grid; gap: 10px; min-width: 160px; }
+.metric__label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.metric__value { font-size: 32px; font-weight: 700; letter-spacing: -.04em; color: var(--ink); line-height: 1; }
+.metric__sub   { font-size: 12px; color: var(--ash); }
+/* Dark surface demo */
+.dark-panel { background: var(--surface-dark); border-radius: 8px; padding: 24px; color: #f8f8f4; }
+.dark-panel .eyebrow { color: #5a5c52; }
+.dark-panel h3 { margin: 12px 0 8px; font-size: 24px; letter-spacing: -.04em; color: #f8f8f4; }
+.dark-panel p  { margin: 0; font-size: 13px; color: #a8a8a0; line-height: 1.7; }
+/* Radius tokens */
+.radius-grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
+.radius-box { background: var(--surface-card); border: 1px solid var(--hairline); display: grid; place-items: center; padding: 20px; min-width: 90px; }
+.radius-box span { font-size: 11px; color: var(--muted); font-family: var(--font-mono); margin-top: 10px; }
+/* spacing tokens */
+.spacing-grid { display: grid; gap: 8px; }
+.spacing-row { display: flex; align-items: center; gap: 14px; }
+.spacing-bar { background: var(--primary); height: 14px; border-radius: 2px; }
+.spacing-label { font-size: 11px; color: var(--muted); font-family: var(--font-mono); min-width: 80px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div>
+    <div class="eyebrow">Design System</div>
+    <h1 style="font-size:48px;letter-spacing:-.05em;margin:12px 0 8px;color:var(--ink);font-weight:700;">UnaAPI</h1>
+    <p style="color:var(--muted);font-size:15px;">PostHog-inspired · IBM Plex Sans · Canvas #eeefe9 · Primary #f7a501</p>
+  </div>
+
+  <!-- Color Palette -->
+  <section>
+    <p class="section-title">Color Palette — Canvas &amp; Surfaces</p>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch__color" style="background:#eeefe9;border-bottom:1px solid #dcdfd2"></div><div class="swatch__label"><span class="swatch__name">canvas</span><span class="swatch__hex">#eeefe9</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#e5e7e0"></div><div class="swatch__label"><span class="swatch__name">surface-soft</span><span class="swatch__hex">#e5e7e0</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#ffffff;border-bottom:1px solid #dcdfd2"></div><div class="swatch__label"><span class="swatch__name">surface-card</span><span class="swatch__hex">#ffffff</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#23251d"></div><div class="swatch__label"><span class="swatch__name">surface-dark</span><span class="swatch__hex">#23251d</span></div></div>
+    </div>
+    <p class="section-title" style="margin-top:32px">Text</p>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch__color" style="background:#23251d"></div><div class="swatch__label"><span class="swatch__name">ink</span><span class="swatch__hex">#23251d</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#4d4f46"></div><div class="swatch__label"><span class="swatch__name">body</span><span class="swatch__hex">#4d4f46</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#6c6e63"></div><div class="swatch__label"><span class="swatch__name">muted</span><span class="swatch__hex">#6c6e63</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#9b9c92"></div><div class="swatch__label"><span class="swatch__name">ash</span><span class="swatch__hex">#9b9c92</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#b6b7af"></div><div class="swatch__label"><span class="swatch__name">stone</span><span class="swatch__hex">#b6b7af</span></div></div>
+    </div>
+    <p class="section-title" style="margin-top:32px">Brand &amp; Semantic</p>
+    <div class="swatch-grid">
+      <div class="swatch"><div class="swatch__color" style="background:#f7a501"></div><div class="swatch__label"><span class="swatch__name">primary</span><span class="swatch__hex">#f7a501</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#dd9001"></div><div class="swatch__label"><span class="swatch__name">primary-pressed</span><span class="swatch__hex">#dd9001</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#2c8c66"></div><div class="swatch__label"><span class="swatch__name">success</span><span class="swatch__hex">#2c8c66</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#d9eddf"></div><div class="swatch__label"><span class="swatch__name">success-soft</span><span class="swatch__hex">#d9eddf</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#cd4239"></div><div class="swatch__label"><span class="swatch__name">danger</span><span class="swatch__hex">#cd4239</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#f7d6d3"></div><div class="swatch__label"><span class="swatch__name">danger-soft</span><span class="swatch__hex">#f7d6d3</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#fdf6e5"></div><div class="swatch__label"><span class="swatch__name">warn-soft</span><span class="swatch__hex">#fdf6e5</span></div></div>
+      <div class="swatch"><div class="swatch__color" style="background:#dceaf6"></div><div class="swatch__label"><span class="swatch__name">info-soft</span><span class="swatch__hex">#dceaf6</span></div></div>
+    </div>
+  </section>
+
+
+  <!-- Typography -->
+  <section>
+    <p class="section-title">Typography — IBM Plex Sans</p>
+    <div class="type-row">
+      <div class="type-spec">
+        <span class="type-meta">Hero · 62px · 700</span>
+        <span style="font-size:62px;font-weight:700;letter-spacing:-.055em;color:var(--ink);line-height:1">UnaAPI</span>
+      </div>
+      <div class="type-spec">
+        <span class="type-meta">H1 · 40px · 700</span>
+        <span style="font-size:40px;font-weight:700;letter-spacing:-.04em;color:var(--ink);line-height:1.1">一个 Key，连接 AI</span>
+      </div>
+      <div class="type-spec">
+        <span class="type-meta">H2 · 28px · 700</span>
+        <span style="font-size:28px;font-weight:700;letter-spacing:-.04em;color:var(--ink)">API 密钥管理</span>
+      </div>
+      <div class="type-spec">
+        <span class="type-meta">H3 · 22px · 700</span>
+        <span style="font-size:22px;font-weight:700;letter-spacing:-.03em;color:var(--ink)">账单与充值</span>
+      </div>
+      <div class="type-spec">
+        <span class="type-meta">Body · 14px · 400</span>
+        <span style="font-size:14px;color:var(--body);line-height:1.75">统一接口、统一鉴权与清晰账单，让你的产品专注于真正重要的体验。</span>
+      </div>
+      <div class="type-spec">
+        <span class="type-meta">Small · 13px · 400</span>
+        <span style="font-size:13px;color:var(--muted);line-height:1.65">公共模型别名 · OpenAI 兼容接口 · 人民币统一结算</span>
+      </div>
+      <div class="type-spec">
+        <span class="type-meta">Eyebrow · 11px · mono</span>
+        <span class="eyebrow">API CONSOLE</span>
+      </div>
+      <div class="type-spec">
+        <span class="type-meta">Mono · 13px · JetBrains</span>
+        <span style="font:13px/1.6 var(--font-mono);color:var(--ink)">sk-una-xxxxxxxxxxxxxxxxxxxxxxxx</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Buttons -->
+  <section>
+    <p class="section-title">Buttons</p>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn btn-primary">Primary CTA <span>→</span></button>
+      <button class="btn btn-secondary">Secondary</button>
+      <button class="btn btn-dark">Dark / Auth</button>
+      <button class="btn btn-outline">Outline</button>
+      <button class="btn btn-danger">Delete Key</button>
+    </div>
+    <div class="row">
+      <button class="btn btn-primary btn-sm">Small Primary</button>
+      <button class="btn btn-secondary btn-sm">Small Secondary</button>
+      <button class="btn btn-dark btn-sm" disabled style="opacity:.45;cursor:not-allowed">Disabled</button>
+    </div>
+  </section>
+
+  <!-- Form Inputs -->
+  <section>
+    <p class="section-title">Form Elements</p>
+    <div class="row">
+      <div class="input-demo">
+        <label>邮箱地址</label>
+        <input type="email" placeholder="name@company.com" />
+      </div>
+      <div class="input-demo">
+        <label>API 密钥备注</label>
+        <input type="text" placeholder="e.g. production-backend" />
+      </div>
+      <div class="input-demo">
+        <label>密码</label>
+        <input type="password" placeholder="至少 8 位，包含字母和数字" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Status Pills -->
+  <section>
+    <p class="section-title">Status Pills</p>
+    <div class="row">
+      <span class="pill pill-active">Active</span>
+      <span class="pill pill-danger">Revoked</span>
+      <span class="pill pill-warn">Pending</span>
+      <span class="pill pill-info">Claimable</span>
+      <span class="pill pill-neutral">Disabled</span>
+      <span class="pill pill-note">Enterprise</span>
+    </div>
+  </section>
+
+  <!-- Alerts -->
+  <section>
+    <p class="section-title">Alerts / Callouts</p>
+    <div class="col" style="max-width:520px">
+      <div class="alert alert-success"><div class="alert-title">充值成功</div><div class="alert-body">¥200.00 已到账，余额已更新。</div></div>
+      <div class="alert alert-danger"><div class="alert-title">请求失败</div><div class="alert-body">密钥已被吊销，请在控制台创建新密钥后重试。</div></div>
+      <div class="alert alert-warn"><div class="alert-title">注意</div><div class="alert-body">密钥创建后仅显示一次，请立即保存到安全位置。</div></div>
+      <div class="alert alert-info"><div class="alert-title">提示</div><div class="alert-body">密钥将在 30 秒内自动发放，请勿关闭页面。</div></div>
+    </div>
+  </section>
+
+  <!-- Cards & Panels -->
+  <section>
+    <p class="section-title">Cards &amp; Panels</p>
+    <div class="row">
+      <div class="card" style="min-width:280px;flex:1;max-width:380px">
+        <div class="card-heading">API 密钥 <span class="pill pill-active" style="font-size:10px">Active</span></div>
+        <div class="card-body">
+          <p style="margin:0 0 8px;font-size:13px;font-weight:700;color:var(--ink)">Production Backend</p>
+          <p style="margin:0;font:12px/1.5 var(--font-mono);color:var(--muted)">sk-una-••••••••••••••••••••4a2f</p>
+          <p style="margin:8px 0 0;font-size:11px;color:var(--ash)">创建于 2026-07-15 · 最后使用 2小时前</p>
+        </div>
+      </div>
+      <div class="metric card"><div class="metric__label">本月调用</div><div class="metric__value">12,480</div><div class="metric__sub">较上月 +34%</div></div>
+      <div class="metric card"><div class="metric__label">当前余额</div><div class="metric__value">¥186.50</div><div class="metric__sub">上次充值 ¥200</div></div>
+    </div>
+  </section>
+
+  <!-- Sidebar Preview -->
+  <section>
+    <p class="section-title">Sidebar (surface-dark)</p>
+    <div class="sidebar-preview">
+      <div class="sidebar-item"><span class="icon">▦</span> 控制台</div>
+      <div class="sidebar-item active"><span class="icon">⬡</span> 密钥管理</div>
+      <div class="sidebar-item"><span class="icon">◈</span> 模型广场</div>
+      <div class="sidebar-item"><span class="icon">◉</span> Playground</div>
+      <div class="sidebar-item"><span class="icon">◎</span> 账单</div>
+    </div>
+  </section>
+
+  <!-- Dark Panel (Auth Story) -->
+  <section>
+    <p class="section-title">Dark Panel — Auth Story</p>
+    <div class="dark-panel" style="max-width:520px">
+      <div class="eyebrow">WELCOME BACK</div>
+      <h3>一个 Key，连接可用的 AI 能力。</h3>
+      <p>统一接口、统一鉴权与清晰账单，让你的产品专注于真正重要的体验。</p>
+      <div style="margin-top:20px;background:#151917;border:1px solid #2e3028;border-radius:8px;overflow:hidden">
+        <div style="height:38px;border-bottom:1px solid #2a2e25;display:flex;align-items:center;padding:0 14px;gap:6px">
+          <i style="display:block;width:7px;height:7px;border-radius:50%;background:#3a3e32"></i>
+          <i style="display:block;width:7px;height:7px;border-radius:50%;background:#3a3e32"></i>
+          <i style="display:block;width:7px;height:7px;border-radius:50%;background:#3a3e32"></i>
+          <span style="margin-left:8px;font:11px var(--font-mono);color:#5a5c52">quickstart.ts</span>
+        </div>
+        <pre style="margin:0;padding:16px 18px;overflow-x:auto"><code style="font:12px/1.7 var(--font-mono);color:#e8e9e3">const res = await fetch("/v1/chat/completions", {
+  method: "POST",
+  body: JSON.stringify({
+    model: "your-model-id",
+    stream: false,
+  }),
+});</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Code Block -->
+  <section>
+    <p class="section-title">Code Block</p>
+    <div class="code-block" style="max-width:560px">
+      <code>curl https://api.unaapi.com/v1/chat/completions \
+  -H "Authorization: Bearer sk-una-xxxx" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gpt-4o","messages":[{"role":"user","content":"Hello"}]}'</code>
+    </div>
+  </section>
+
+  <!-- Radius Tokens -->
+  <section>
+    <p class="section-title">Border Radius</p>
+    <div class="radius-grid">
+      <div><div class="radius-box" style="border-radius:2px;width:64px;height:64px"></div><div style="font:11px var(--font-mono);color:var(--muted);margin-top:6px;text-align:center">xs · 2px</div></div>
+      <div><div class="radius-box" style="border-radius:4px;width:64px;height:64px"></div><div style="font:11px var(--font-mono);color:var(--muted);margin-top:6px;text-align:center">sm · 4px</div></div>
+      <div><div class="radius-box" style="border-radius:6px;width:64px;height:64px"></div><div style="font:11px var(--font-mono);color:var(--muted);margin-top:6px;text-align:center">md · 6px</div></div>
+      <div><div class="radius-box" style="border-radius:8px;width:64px;height:64px"></div><div style="font:11px var(--font-mono);color:var(--muted);margin-top:6px;text-align:center">lg · 8px</div></div>
+      <div><div class="radius-box" style="border-radius:9999px;width:80px;height:40px"></div><div style="font:11px var(--font-mono);color:var(--muted);margin-top:6px;text-align:center">full · pill</div></div>
+    </div>
+  </section>
+
+  <!-- Spacing -->
+  <section>
+    <p class="section-title">Spacing Scale</p>
+    <div class="spacing-grid">
+      <div class="spacing-row"><span class="spacing-label">1 · 4px</span><div class="spacing-bar" style="width:4px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">2 · 8px</span><div class="spacing-bar" style="width:8px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">3 · 12px</span><div class="spacing-bar" style="width:12px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">4 · 16px</span><div class="spacing-bar" style="width:16px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">5 · 20px</span><div class="spacing-bar" style="width:20px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">6 · 24px</span><div class="spacing-bar" style="width:24px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">8 · 32px</span><div class="spacing-bar" style="width:32px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">10 · 40px</span><div class="spacing-bar" style="width:40px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">12 · 48px</span><div class="spacing-bar" style="width:48px"></div></div>
+      <div class="spacing-row"><span class="spacing-label">16 · 64px</span><div class="spacing-bar" style="width:64px"></div></div>
+    </div>
+  </section>
+
+  <p style="font-size:11px;color:var(--ash);font-family:var(--font-mono)">UnaAPI Design Reference · 2026 · import via Token Studio or HTML to Figma plugin</p>
+</div>
+</body>
+</html>

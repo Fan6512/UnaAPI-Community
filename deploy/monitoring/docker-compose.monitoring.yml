@@ -1,0 +1,174 @@
+services:
+  prometheus:
+    image: "${PROMETHEUS_IMAGE:-prom/prometheus:v2.54.1}"
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts:/etc/prometheus/alerts:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "${MONITORING_BIND_IP:-127.0.0.1}:${PROMETHEUS_PORT:-19090}:9090"
+    networks: [monitoring, business_private]
+
+  alertmanager:
+    image: "${ALERTMANAGER_IMAGE:-prom/alertmanager:v0.27.0}"
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+      - --storage.path=/alertmanager
+    volumes:
+      # 仓库文件是无接收器的检查样例，运行栈必须显式提供外部接收配置。
+      - ${ALERTMANAGER_CONFIG_FILE:?必须指定仓库外已配置接收器的 Alertmanager 文件}:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    ports:
+      - "${MONITORING_BIND_IP:-127.0.0.1}:${ALERTMANAGER_PORT:-19093}:9093"
+    networks: [monitoring]
+
+  grafana:
+    image: "${GRAFANA_IMAGE:-grafana/grafana:11.1.4}"
+    restart: unless-stopped
+    # Grafana 启动脚本需要读取仓库外 600 权限的 admin password file。
+    user: "0:0"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana-admin-password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_SERVER_ROOT_URL: "%(protocol)s://%(domain)s:%(http_port)s/"
+    secrets:
+      - grafana-admin-password
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "${MONITORING_BIND_IP:-127.0.0.1}:${GRAFANA_PORT:-13001}:3000"
+    networks: [monitoring]
+
+  loki:
+    image: "${LOKI_IMAGE:-grafana/loki:3.1.1}"
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/loki.yml"]
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    ports:
+      - "${MONITORING_BIND_IP:-127.0.0.1}:${LOKI_PORT:-13100}:3100"
+    networks: [monitoring]
+
+  promtail:
+    image: "${PROMTAIL_IMAGE:-grafana/promtail:3.1.1}"
+    restart: unless-stopped
+    command: ["-config.file=/etc/promtail/promtail.yml"]
+    volumes:
+      - ./promtail/promtail.yml:/etc/promtail/promtail.yml:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [monitoring]
+
+  node-exporter:
+    image: "${NODE_EXPORTER_IMAGE:-prom/node-exporter:v1.8.2}"
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+      - --collector.textfile.directory=/textfile
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+      - ${OPS_TEXTFILE_DIR:-/var/lib/node_exporter/textfile_collector}:/textfile:ro
+    networks: [monitoring]
+
+  cadvisor:
+    image: "${CADVISOR_IMAGE:-gcr.io/cadvisor/cadvisor:v0.49.1}"
+    profiles: ["cadvisor"]
+    restart: unless-stopped
+    privileged: true
+    command:
+      - --docker_only=true
+      - --store_container_labels=false
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    networks: [monitoring]
+
+  blackbox-exporter:
+    image: "${BLACKBOX_EXPORTER_IMAGE:-prom/blackbox-exporter:v0.25.0}"
+    restart: unless-stopped
+    volumes:
+      - ./blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    networks: [monitoring, business_private]
+
+  mysql-exporter:
+    image: "${MYSQLD_EXPORTER_IMAGE:-prom/mysqld-exporter:v0.15.1}"
+    restart: unless-stopped
+    # 仓库外 secret 保持 600 权限，由 root 读取后仅在容器内供 exporter 使用。
+    user: "0:0"
+    secrets:
+      - mysqld-exporter.cnf
+    volumes:
+      - ${MYSQL_EXPORTER_CONFIG_FILE:?必须指向仓库外 mysqld exporter 配置}:/.my.cnf:ro
+    networks: [monitoring, business_private]
+
+  redis-gateway-exporter:
+    image: "${REDIS_EXPORTER_IMAGE:-oliver006/redis_exporter:alpine}"
+    restart: unless-stopped
+    # 仓库外 Redis password file 保持 600 权限，避免为容器放宽宿主机权限。
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ['password="$$(tr -d ''\r\n'' < /run/secrets/redis-password)"; exec /redis_exporter --redis.addr=redis://redis-gateway:6379 --redis.password="$$password"']
+    secrets:
+      - source: gateway-redis-password
+        target: redis-password
+    networks: [monitoring, business_private]
+
+  redis-delivery-exporter:
+    image: "${REDIS_EXPORTER_IMAGE:-oliver006/redis_exporter:alpine}"
+    restart: unless-stopped
+    # 仓库外 Redis password file 保持 600 权限，避免为容器放宽宿主机权限。
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ['password="$$(tr -d ''\r\n'' < /run/secrets/redis-password)"; exec /redis_exporter --redis.addr=redis://redis-delivery:6379 --redis.password="$$password"']
+    secrets:
+      - source: delivery-redis-password
+        target: redis-password
+    networks: [monitoring, business_private]
+
+  redis-newapi-exporter:
+    image: "${REDIS_EXPORTER_IMAGE:-oliver006/redis_exporter:alpine}"
+    restart: unless-stopped
+    # 仓库外 Redis password file 保持 600 权限，避免为容器放宽宿主机权限。
+    user: "0:0"
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ['password="$$(tr -d ''\r\n'' < /run/secrets/redis-password)"; exec /redis_exporter --redis.addr=redis://redis-newapi:6379 --redis.password="$$password"']
+    secrets:
+      - source: newapi-redis-password
+        target: redis-password
+    networks: [monitoring, business_private]
+
+secrets:
+  grafana-admin-password:
+    file: "${GRAFANA_ADMIN_PASSWORD_FILE:?必须指向仓库外 Grafana admin password 文件}"
+  mysqld-exporter.cnf:
+    file: "${MYSQL_EXPORTER_CONFIG_FILE:?必须指向仓库外 mysqld exporter 配置}"
+  gateway-redis-password:
+    file: "${GATEWAY_REDIS_PASSWORD_FILE:?必须指向仓库外 gateway Redis password}"
+  delivery-redis-password:
+    file: "${DELIVERY_REDIS_PASSWORD_FILE:?必须指向仓库外 delivery Redis password}"
+  newapi-redis-password:
+    file: "${NEWAPI_REDIS_PASSWORD_FILE:?必须指向仓库外 newapi Redis password}"
+
+volumes:
+  prometheus-data:
+  alertmanager-data:
+  grafana-data:
+  loki-data:
+
+networks:
+  monitoring:
+  business_private:
+    external: true
+    name: "${UNAAPI_BUSINESS_NETWORK:-unaapi-business_private}"

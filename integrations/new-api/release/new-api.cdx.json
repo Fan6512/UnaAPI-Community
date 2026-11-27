@@ -1,0 +1,1644 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "name": "github.com/QuantumNous/new-api",
+      "version": "6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+      "type": "application",
+      "bom-ref": "github.com/QuantumNous/new-api@6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba"
+    },
+    "properties": [
+      {
+        "name": "unaapi:fork:commit",
+        "value": "6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba"
+      },
+      {
+        "name": "unaapi:fork:tree",
+        "value": "731676c1f9c63c7f9773d6b80bb80934da37f5d9"
+      },
+      {
+        "name": "unaapi:sbom:scope",
+        "value": "Go backend source dependencies; linux/amd64; CGO_ENABLED=0"
+      },
+      {
+        "name": "unaapi:sbom:generator",
+        "value": "Go 1.26.10 go list -deps -json"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "github.com/Azure/go-ntlmssp",
+      "version": "v0.1.1",
+      "type": "library",
+      "bom-ref": "github.com/Azure/go-ntlmssp@v0.1.1"
+    },
+    {
+      "name": "github.com/Calcium-Ion/go-epay",
+      "version": "v0.0.5",
+      "type": "library",
+      "bom-ref": "github.com/Calcium-Ion/go-epay@v0.0.5"
+    },
+    {
+      "name": "github.com/Calcium-Ion/moejs",
+      "version": "v0.1.0-alpha.7",
+      "type": "library",
+      "bom-ref": "github.com/Calcium-Ion/moejs@v0.1.0-alpha.7"
+    },
+    {
+      "name": "github.com/ClickHouse/ch-go",
+      "version": "v0.71.0",
+      "type": "library",
+      "bom-ref": "github.com/ClickHouse/ch-go@v0.71.0"
+    },
+    {
+      "name": "github.com/ClickHouse/clickhouse-go/v2",
+      "version": "v2.46.0",
+      "type": "library",
+      "bom-ref": "github.com/ClickHouse/clickhouse-go/v2@v2.46.0"
+    },
+    {
+      "name": "github.com/DmitriyVTitov/size",
+      "version": "v1.5.0",
+      "type": "library",
+      "bom-ref": "github.com/DmitriyVTitov/size@v1.5.0"
+    },
+    {
+      "name": "github.com/QuantumNous/new-api/relaykit",
+      "version": "6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+      "type": "library",
+      "bom-ref": "github.com/QuantumNous/new-api/relaykit@6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba"
+    },
+    {
+      "name": "github.com/QuantumNous/new-api/tokenkit",
+      "version": "6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+      "type": "library",
+      "bom-ref": "github.com/QuantumNous/new-api/tokenkit@6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba"
+    },
+    {
+      "name": "github.com/abema/go-mp4",
+      "version": "v1.4.1",
+      "type": "library",
+      "bom-ref": "github.com/abema/go-mp4@v1.4.1"
+    },
+    {
+      "name": "github.com/andybalholm/brotli",
+      "version": "v1.2.0",
+      "type": "library",
+      "bom-ref": "github.com/andybalholm/brotli@v1.2.0"
+    },
+    {
+      "name": "github.com/anknown/ahocorasick",
+      "version": "v0.0.0-20190904063843-d75dbd5169c0",
+      "type": "library",
+      "bom-ref": "github.com/anknown/ahocorasick@v0.0.0-20190904063843-d75dbd5169c0"
+    },
+    {
+      "name": "github.com/anknown/darts",
+      "version": "v0.0.0-20151216065714-83ff685239e6",
+      "type": "library",
+      "bom-ref": "github.com/anknown/darts@v0.0.0-20151216065714-83ff685239e6"
+    },
+    {
+      "name": "github.com/aws/aws-sdk-go-v2",
+      "version": "v1.41.5",
+      "type": "library",
+      "bom-ref": "github.com/aws/aws-sdk-go-v2@v1.41.5"
+    },
+    {
+      "name": "github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream",
+      "version": "v1.7.8",
+      "type": "library",
+      "bom-ref": "github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream@v1.7.8"
+    },
+    {
+      "name": "github.com/aws/aws-sdk-go-v2/credentials",
+      "version": "v1.19.10",
+      "type": "library",
+      "bom-ref": "github.com/aws/aws-sdk-go-v2/credentials@v1.19.10"
+    },
+    {
+      "name": "github.com/aws/aws-sdk-go-v2/internal/configsources",
+      "version": "v1.4.21",
+      "type": "library",
+      "bom-ref": "github.com/aws/aws-sdk-go-v2/internal/configsources@v1.4.21"
+    },
+    {
+      "name": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2",
+      "version": "v2.7.21",
+      "type": "library",
+      "bom-ref": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2@v2.7.21"
+    },
+    {
+      "name": "github.com/aws/aws-sdk-go-v2/service/bedrockruntime",
+      "version": "v1.50.4",
+      "type": "library",
+      "bom-ref": "github.com/aws/aws-sdk-go-v2/service/bedrockruntime@v1.50.4"
+    },
+    {
+      "name": "github.com/aws/smithy-go",
+      "version": "v1.24.2",
+      "type": "library",
+      "bom-ref": "github.com/aws/smithy-go@v1.24.2"
+    },
+    {
+      "name": "github.com/beorn7/perks",
+      "version": "v1.0.1",
+      "type": "library",
+      "bom-ref": "github.com/beorn7/perks@v1.0.1"
+    },
+    {
+      "name": "github.com/bmatcuk/doublestar/v4",
+      "version": "v4.6.1",
+      "type": "library",
+      "bom-ref": "github.com/bmatcuk/doublestar/v4@v4.6.1"
+    },
+    {
+      "name": "github.com/boombuler/barcode",
+      "version": "v1.1.0",
+      "type": "library",
+      "bom-ref": "github.com/boombuler/barcode@v1.1.0"
+    },
+    {
+      "name": "github.com/bytedance/gopkg",
+      "version": "v0.1.3",
+      "type": "library",
+      "bom-ref": "github.com/bytedance/gopkg@v0.1.3"
+    },
+    {
+      "name": "github.com/casbin/casbin/v2",
+      "version": "v2.135.0",
+      "type": "library",
+      "bom-ref": "github.com/casbin/casbin/v2@v2.135.0"
+    },
+    {
+      "name": "github.com/casbin/govaluate",
+      "version": "v1.10.0",
+      "type": "library",
+      "bom-ref": "github.com/casbin/govaluate@v1.10.0"
+    },
+    {
+      "name": "github.com/cespare/xxhash/v2",
+      "version": "v2.3.0",
+      "type": "library",
+      "bom-ref": "github.com/cespare/xxhash/v2@v2.3.0"
+    },
+    {
+      "name": "github.com/coreos/go-oidc/v3",
+      "version": "v3.21.0",
+      "type": "library",
+      "bom-ref": "github.com/coreos/go-oidc/v3@v3.21.0"
+    },
+    {
+      "name": "github.com/dgryski/go-rendezvous",
+      "version": "v0.0.0-20200823014737-9f7001d12a5f",
+      "type": "library",
+      "bom-ref": "github.com/dgryski/go-rendezvous@v0.0.0-20200823014737-9f7001d12a5f"
+    },
+    {
+      "name": "github.com/dlclark/regexp2/v2",
+      "version": "v2.5.1",
+      "type": "library",
+      "bom-ref": "github.com/dlclark/regexp2/v2@v2.5.1"
+    },
+    {
+      "name": "github.com/dustin/go-humanize",
+      "version": "v1.0.1",
+      "type": "library",
+      "bom-ref": "github.com/dustin/go-humanize@v1.0.1"
+    },
+    {
+      "name": "github.com/expr-lang/expr",
+      "version": "v1.17.8",
+      "type": "library",
+      "bom-ref": "github.com/expr-lang/expr@v1.17.8"
+    },
+    {
+      "name": "github.com/fxamacker/cbor/v2",
+      "version": "v2.9.0",
+      "type": "library",
+      "bom-ref": "github.com/fxamacker/cbor/v2@v2.9.0"
+    },
+    {
+      "name": "github.com/gabriel-vasile/mimetype",
+      "version": "v1.4.3",
+      "type": "library",
+      "bom-ref": "github.com/gabriel-vasile/mimetype@v1.4.3"
+    },
+    {
+      "name": "github.com/gin-contrib/cors",
+      "version": "v1.7.2",
+      "type": "library",
+      "bom-ref": "github.com/gin-contrib/cors@v1.7.2"
+    },
+    {
+      "name": "github.com/gin-contrib/gzip",
+      "version": "v0.0.6",
+      "type": "library",
+      "bom-ref": "github.com/gin-contrib/gzip@v0.0.6"
+    },
+    {
+      "name": "github.com/gin-contrib/sse",
+      "version": "v0.1.0",
+      "type": "library",
+      "bom-ref": "github.com/gin-contrib/sse@v0.1.0"
+    },
+    {
+      "name": "github.com/gin-contrib/static",
+      "version": "v0.0.1",
+      "type": "library",
+      "bom-ref": "github.com/gin-contrib/static@v0.0.1"
+    },
+    {
+      "name": "github.com/gin-gonic/gin",
+      "version": "v1.9.1",
+      "type": "library",
+      "bom-ref": "github.com/gin-gonic/gin@v1.9.1"
+    },
+    {
+      "name": "github.com/glebarez/go-sqlite",
+      "version": "v1.21.2",
+      "type": "library",
+      "bom-ref": "github.com/glebarez/go-sqlite@v1.21.2"
+    },
+    {
+      "name": "github.com/glebarez/sqlite",
+      "version": "v1.11.0",
+      "type": "library",
+      "bom-ref": "github.com/glebarez/sqlite@v1.11.0"
+    },
+    {
+      "name": "github.com/go-audio/aiff",
+      "version": "v1.1.0",
+      "type": "library",
+      "bom-ref": "github.com/go-audio/aiff@v1.1.0"
+    },
+    {
+      "name": "github.com/go-audio/audio",
+      "version": "v1.0.0",
+      "type": "library",
+      "bom-ref": "github.com/go-audio/audio@v1.0.0"
+    },
+    {
+      "name": "github.com/go-audio/riff",
+      "version": "v1.0.0",
+      "type": "library",
+      "bom-ref": "github.com/go-audio/riff@v1.0.0"
+    },
+    {
+      "name": "github.com/go-audio/wav",
+      "version": "v1.1.0",
+      "type": "library",
+      "bom-ref": "github.com/go-audio/wav@v1.1.0"
+    },
+    {
+      "name": "github.com/go-faster/city",
+      "version": "v1.0.1",
+      "type": "library",
+      "bom-ref": "github.com/go-faster/city@v1.0.1"
+    },
+    {
+      "name": "github.com/go-faster/errors",
+      "version": "v0.7.1",
+      "type": "library",
+      "bom-ref": "github.com/go-faster/errors@v0.7.1"
+    },
+    {
+      "name": "github.com/go-jose/go-jose/v4",
+      "version": "v4.1.4",
+      "type": "library",
+      "bom-ref": "github.com/go-jose/go-jose/v4@v4.1.4"
+    },
+    {
+      "name": "github.com/go-playground/locales",
+      "version": "v0.14.1",
+      "type": "library",
+      "bom-ref": "github.com/go-playground/locales@v0.14.1"
+    },
+    {
+      "name": "github.com/go-playground/universal-translator",
+      "version": "v0.18.1",
+      "type": "library",
+      "bom-ref": "github.com/go-playground/universal-translator@v0.18.1"
+    },
+    {
+      "name": "github.com/go-playground/validator/v10",
+      "version": "v10.20.0",
+      "type": "library",
+      "bom-ref": "github.com/go-playground/validator/v10@v10.20.0"
+    },
+    {
+      "name": "github.com/go-redis/redis/v8",
+      "version": "v8.11.5",
+      "type": "library",
+      "bom-ref": "github.com/go-redis/redis/v8@v8.11.5"
+    },
+    {
+      "name": "github.com/go-sql-driver/mysql",
+      "version": "v1.7.0",
+      "type": "library",
+      "bom-ref": "github.com/go-sql-driver/mysql@v1.7.0"
+    },
+    {
+      "name": "github.com/go-webauthn/webauthn",
+      "version": "v0.14.0",
+      "type": "library",
+      "bom-ref": "github.com/go-webauthn/webauthn@v0.14.0"
+    },
+    {
+      "name": "github.com/go-webauthn/x",
+      "version": "v0.1.25",
+      "type": "library",
+      "bom-ref": "github.com/go-webauthn/x@v0.1.25"
+    },
+    {
+      "name": "github.com/golang-jwt/jwt/v5",
+      "version": "v5.3.0",
+      "type": "library",
+      "bom-ref": "github.com/golang-jwt/jwt/v5@v5.3.0"
+    },
+    {
+      "name": "github.com/google/go-tpm",
+      "version": "v0.9.5",
+      "type": "library",
+      "bom-ref": "github.com/google/go-tpm@v0.9.5"
+    },
+    {
+      "name": "github.com/google/uuid",
+      "version": "v1.6.0",
+      "type": "library",
+      "bom-ref": "github.com/google/uuid@v1.6.0"
+    },
+    {
+      "name": "github.com/gorilla/websocket",
+      "version": "v1.5.3",
+      "type": "library",
+      "bom-ref": "github.com/gorilla/websocket@v1.5.3"
+    },
+    {
+      "name": "github.com/grafana/pyroscope-go",
+      "version": "v1.2.7",
+      "type": "library",
+      "bom-ref": "github.com/grafana/pyroscope-go@v1.2.7"
+    },
+    {
+      "name": "github.com/grafana/pyroscope-go/godeltaprof",
+      "version": "v0.1.9",
+      "type": "library",
+      "bom-ref": "github.com/grafana/pyroscope-go/godeltaprof@v0.1.9"
+    },
+    {
+      "name": "github.com/hashicorp/go-version",
+      "version": "v1.8.0",
+      "type": "library",
+      "bom-ref": "github.com/hashicorp/go-version@v1.8.0"
+    },
+    {
+      "name": "github.com/icza/bitio",
+      "version": "v1.1.0",
+      "type": "library",
+      "bom-ref": "github.com/icza/bitio@v1.1.0"
+    },
+    {
+      "name": "github.com/jackc/pgpassfile",
+      "version": "v1.0.0",
+      "type": "library",
+      "bom-ref": "github.com/jackc/pgpassfile@v1.0.0"
+    },
+    {
+      "name": "github.com/jackc/pgservicefile",
+      "version": "v0.0.0-20240606120523-5a60cdf6a761",
+      "type": "library",
+      "bom-ref": "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761"
+    },
+    {
+      "name": "github.com/jackc/pgx/v5",
+      "version": "v5.9.2",
+      "type": "library",
+      "bom-ref": "github.com/jackc/pgx/v5@v5.9.2"
+    },
+    {
+      "name": "github.com/jackc/puddle/v2",
+      "version": "v2.2.2",
+      "type": "library",
+      "bom-ref": "github.com/jackc/puddle/v2@v2.2.2"
+    },
+    {
+      "name": "github.com/jfreymuth/oggvorbis",
+      "version": "v1.0.5",
+      "type": "library",
+      "bom-ref": "github.com/jfreymuth/oggvorbis@v1.0.5"
+    },
+    {
+      "name": "github.com/jfreymuth/vorbis",
+      "version": "v1.0.2",
+      "type": "library",
+      "bom-ref": "github.com/jfreymuth/vorbis@v1.0.2"
+    },
+    {
+      "name": "github.com/jinzhu/copier",
+      "version": "v0.4.0",
+      "type": "library",
+      "bom-ref": "github.com/jinzhu/copier@v0.4.0"
+    },
+    {
+      "name": "github.com/jinzhu/inflection",
+      "version": "v1.0.0",
+      "type": "library",
+      "bom-ref": "github.com/jinzhu/inflection@v1.0.0"
+    },
+    {
+      "name": "github.com/jinzhu/now",
+      "version": "v1.1.5",
+      "type": "library",
+      "bom-ref": "github.com/jinzhu/now@v1.1.5"
+    },
+    {
+      "name": "github.com/joho/godotenv",
+      "version": "v1.5.1",
+      "type": "library",
+      "bom-ref": "github.com/joho/godotenv@v1.5.1"
+    },
+    {
+      "name": "github.com/klauspost/compress",
+      "version": "v1.18.7",
+      "type": "library",
+      "bom-ref": "github.com/klauspost/compress@v1.18.7"
+    },
+    {
+      "name": "github.com/leodido/go-urn",
+      "version": "v1.4.0",
+      "type": "library",
+      "bom-ref": "github.com/leodido/go-urn@v1.4.0"
+    },
+    {
+      "name": "github.com/mattn/go-isatty",
+      "version": "v0.0.20",
+      "type": "library",
+      "bom-ref": "github.com/mattn/go-isatty@v0.0.20"
+    },
+    {
+      "name": "github.com/mewkiz/flac",
+      "version": "v1.0.13",
+      "type": "library",
+      "bom-ref": "github.com/mewkiz/flac@v1.0.13"
+    },
+    {
+      "name": "github.com/mewkiz/pkg",
+      "version": "v0.0.0-20250417130911-3f050ff8c56d",
+      "type": "library",
+      "bom-ref": "github.com/mewkiz/pkg@v0.0.0-20250417130911-3f050ff8c56d"
+    },
+    {
+      "name": "github.com/mewpkg/term",
+      "version": "v0.0.0-20241026122259-37a80af23985",
+      "type": "library",
+      "bom-ref": "github.com/mewpkg/term@v0.0.0-20241026122259-37a80af23985"
+    },
+    {
+      "name": "github.com/mitchellh/mapstructure",
+      "version": "v1.5.0",
+      "type": "library",
+      "bom-ref": "github.com/mitchellh/mapstructure@v1.5.0"
+    },
+    {
+      "name": "github.com/munnerz/goautoneg",
+      "version": "v0.0.0-20191010083416-a7dc8b61c822",
+      "type": "library",
+      "bom-ref": "github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822"
+    },
+    {
+      "name": "github.com/nicksnyder/go-i18n/v2",
+      "version": "v2.6.1",
+      "type": "library",
+      "bom-ref": "github.com/nicksnyder/go-i18n/v2@v2.6.1"
+    },
+    {
+      "name": "github.com/paulmach/orb",
+      "version": "v0.12.0",
+      "type": "library",
+      "bom-ref": "github.com/paulmach/orb@v0.12.0"
+    },
+    {
+      "name": "github.com/pelletier/go-toml/v2",
+      "version": "v2.2.1",
+      "type": "library",
+      "bom-ref": "github.com/pelletier/go-toml/v2@v2.2.1"
+    },
+    {
+      "name": "github.com/pierrec/lz4/v4",
+      "version": "v4.1.25",
+      "type": "library",
+      "bom-ref": "github.com/pierrec/lz4/v4@v4.1.25"
+    },
+    {
+      "name": "github.com/pkg/errors",
+      "version": "v0.9.1",
+      "type": "library",
+      "bom-ref": "github.com/pkg/errors@v0.9.1"
+    },
+    {
+      "name": "github.com/pquerna/otp",
+      "version": "v1.5.0",
+      "type": "library",
+      "bom-ref": "github.com/pquerna/otp@v1.5.0"
+    },
+    {
+      "name": "github.com/prometheus/client_golang",
+      "version": "v1.22.0",
+      "type": "library",
+      "bom-ref": "github.com/prometheus/client_golang@v1.22.0"
+    },
+    {
+      "name": "github.com/prometheus/client_model",
+      "version": "v0.6.1",
+      "type": "library",
+      "bom-ref": "github.com/prometheus/client_model@v0.6.1"
+    },
+    {
+      "name": "github.com/prometheus/common",
+      "version": "v0.62.0",
+      "type": "library",
+      "bom-ref": "github.com/prometheus/common@v0.62.0"
+    },
+    {
+      "name": "github.com/prometheus/procfs",
+      "version": "v0.15.1",
+      "type": "library",
+      "bom-ref": "github.com/prometheus/procfs@v0.15.1"
+    },
+    {
+      "name": "github.com/remyoudompheng/bigfft",
+      "version": "v0.0.0-20230129092748-24d4a6f8daec",
+      "type": "library",
+      "bom-ref": "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec"
+    },
+    {
+      "name": "github.com/samber/go-singleflightx",
+      "version": "v0.3.2",
+      "type": "library",
+      "bom-ref": "github.com/samber/go-singleflightx@v0.3.2"
+    },
+    {
+      "name": "github.com/samber/hot",
+      "version": "v0.11.0",
+      "type": "library",
+      "bom-ref": "github.com/samber/hot@v0.11.0"
+    },
+    {
+      "name": "github.com/samber/lo",
+      "version": "v1.53.0",
+      "type": "library",
+      "bom-ref": "github.com/samber/lo@v1.53.0"
+    },
+    {
+      "name": "github.com/segmentio/asm",
+      "version": "v1.2.1",
+      "type": "library",
+      "bom-ref": "github.com/segmentio/asm@v1.2.1"
+    },
+    {
+      "name": "github.com/shirou/gopsutil",
+      "version": "v3.21.11+incompatible",
+      "type": "library",
+      "bom-ref": "github.com/shirou/gopsutil@v3.21.11+incompatible"
+    },
+    {
+      "name": "github.com/shopspring/decimal",
+      "version": "v1.4.0",
+      "type": "library",
+      "bom-ref": "github.com/shopspring/decimal@v1.4.0"
+    },
+    {
+      "name": "github.com/stripe/stripe-go/v81",
+      "version": "v81.4.0",
+      "type": "library",
+      "bom-ref": "github.com/stripe/stripe-go/v81@v81.4.0"
+    },
+    {
+      "name": "github.com/tcolgate/mp3",
+      "version": "v0.0.0-20170426193717-e79c5a46d300",
+      "type": "library",
+      "bom-ref": "github.com/tcolgate/mp3@v0.0.0-20170426193717-e79c5a46d300"
+    },
+    {
+      "name": "github.com/thanhpk/randstr",
+      "version": "v1.0.6",
+      "type": "library",
+      "bom-ref": "github.com/thanhpk/randstr@v1.0.6"
+    },
+    {
+      "name": "github.com/tidwall/gjson",
+      "version": "v1.19.0",
+      "type": "library",
+      "bom-ref": "github.com/tidwall/gjson@v1.19.0"
+    },
+    {
+      "name": "github.com/tidwall/match",
+      "version": "v1.1.1",
+      "type": "library",
+      "bom-ref": "github.com/tidwall/match@v1.1.1"
+    },
+    {
+      "name": "github.com/tidwall/pretty",
+      "version": "v1.2.1",
+      "type": "library",
+      "bom-ref": "github.com/tidwall/pretty@v1.2.1"
+    },
+    {
+      "name": "github.com/tidwall/sjson",
+      "version": "v1.2.5",
+      "type": "library",
+      "bom-ref": "github.com/tidwall/sjson@v1.2.5"
+    },
+    {
+      "name": "github.com/tiktoken-go/tokenizer",
+      "version": "v0.8.1",
+      "type": "library",
+      "bom-ref": "github.com/tiktoken-go/tokenizer@v0.8.1"
+    },
+    {
+      "name": "github.com/tklauser/go-sysconf",
+      "version": "v0.3.12",
+      "type": "library",
+      "bom-ref": "github.com/tklauser/go-sysconf@v0.3.12"
+    },
+    {
+      "name": "github.com/tklauser/numcpus",
+      "version": "v0.6.1",
+      "type": "library",
+      "bom-ref": "github.com/tklauser/numcpus@v0.6.1"
+    },
+    {
+      "name": "github.com/ugorji/go/codec",
+      "version": "v1.2.12",
+      "type": "library",
+      "bom-ref": "github.com/ugorji/go/codec@v1.2.12"
+    },
+    {
+      "name": "github.com/waffo-com/waffo-go",
+      "version": "v1.3.2",
+      "type": "library",
+      "bom-ref": "github.com/waffo-com/waffo-go@v1.3.2"
+    },
+    {
+      "name": "github.com/waffo-com/waffo-pancake-sdk-go",
+      "version": "v0.3.1",
+      "type": "library",
+      "bom-ref": "github.com/waffo-com/waffo-pancake-sdk-go@v0.3.1"
+    },
+    {
+      "name": "github.com/x448/float16",
+      "version": "v0.8.4",
+      "type": "library",
+      "bom-ref": "github.com/x448/float16@v0.8.4"
+    },
+    {
+      "name": "github.com/yapingcat/gomedia",
+      "version": "v0.0.0-20240906162731-17feea57090c",
+      "type": "library",
+      "bom-ref": "github.com/yapingcat/gomedia@v0.0.0-20240906162731-17feea57090c"
+    },
+    {
+      "name": "go.opentelemetry.io/otel",
+      "version": "v1.41.0",
+      "type": "library",
+      "bom-ref": "go.opentelemetry.io/otel@v1.41.0"
+    },
+    {
+      "name": "go.opentelemetry.io/otel/trace",
+      "version": "v1.41.0",
+      "type": "library",
+      "bom-ref": "go.opentelemetry.io/otel/trace@v1.41.0"
+    },
+    {
+      "name": "go.yaml.in/yaml/v3",
+      "version": "v3.0.5",
+      "type": "library",
+      "bom-ref": "go.yaml.in/yaml/v3@v3.0.5"
+    },
+    {
+      "name": "golang.org/x/crypto",
+      "version": "v0.52.0",
+      "type": "library",
+      "bom-ref": "golang.org/x/crypto@v0.52.0"
+    },
+    {
+      "name": "golang.org/x/exp",
+      "version": "v0.0.0-20250620022241-b7579e27df2b",
+      "type": "library",
+      "bom-ref": "golang.org/x/exp@v0.0.0-20250620022241-b7579e27df2b"
+    },
+    {
+      "name": "golang.org/x/image",
+      "version": "v0.41.0",
+      "type": "library",
+      "bom-ref": "golang.org/x/image@v0.41.0"
+    },
+    {
+      "name": "golang.org/x/net",
+      "version": "v0.55.0",
+      "type": "library",
+      "bom-ref": "golang.org/x/net@v0.55.0"
+    },
+    {
+      "name": "golang.org/x/oauth2",
+      "version": "v0.36.0",
+      "type": "library",
+      "bom-ref": "golang.org/x/oauth2@v0.36.0"
+    },
+    {
+      "name": "golang.org/x/sync",
+      "version": "v0.20.0",
+      "type": "library",
+      "bom-ref": "golang.org/x/sync@v0.20.0"
+    },
+    {
+      "name": "golang.org/x/sys",
+      "version": "v0.45.0",
+      "type": "library",
+      "bom-ref": "golang.org/x/sys@v0.45.0"
+    },
+    {
+      "name": "golang.org/x/text",
+      "version": "v0.37.0",
+      "type": "library",
+      "bom-ref": "golang.org/x/text@v0.37.0"
+    },
+    {
+      "name": "google.golang.org/protobuf",
+      "version": "v1.36.5",
+      "type": "library",
+      "bom-ref": "google.golang.org/protobuf@v1.36.5"
+    },
+    {
+      "name": "gopkg.in/yaml.v3",
+      "version": "v3.0.1",
+      "type": "library",
+      "bom-ref": "gopkg.in/yaml.v3@v3.0.1"
+    },
+    {
+      "name": "gorm.io/driver/clickhouse",
+      "version": "v0.6.0",
+      "type": "library",
+      "bom-ref": "gorm.io/driver/clickhouse@v0.6.0"
+    },
+    {
+      "name": "gorm.io/driver/mysql",
+      "version": "v1.5.7",
+      "type": "library",
+      "bom-ref": "gorm.io/driver/mysql@v1.5.7"
+    },
+    {
+      "name": "gorm.io/driver/postgres",
+      "version": "v1.5.9",
+      "type": "library",
+      "bom-ref": "gorm.io/driver/postgres@v1.5.9"
+    },
+    {
+      "name": "gorm.io/gorm",
+      "version": "v1.25.12",
+      "type": "library",
+      "bom-ref": "gorm.io/gorm@v1.25.12"
+    },
+    {
+      "name": "modernc.org/libc",
+      "version": "v1.66.10",
+      "type": "library",
+      "bom-ref": "modernc.org/libc@v1.66.10"
+    },
+    {
+      "name": "modernc.org/mathutil",
+      "version": "v1.7.1",
+      "type": "library",
+      "bom-ref": "modernc.org/mathutil@v1.7.1"
+    },
+    {
+      "name": "modernc.org/memory",
+      "version": "v1.11.0",
+      "type": "library",
+      "bom-ref": "modernc.org/memory@v1.11.0"
+    },
+    {
+      "name": "modernc.org/sqlite",
+      "version": "v1.40.1",
+      "type": "library",
+      "bom-ref": "modernc.org/sqlite@v1.40.1"
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "github.com/Azure/go-ntlmssp@v0.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/Calcium-Ion/go-epay@v0.0.5",
+      "dependsOn": [
+        "github.com/mitchellh/mapstructure@v1.5.0",
+        "github.com/samber/lo@v1.53.0"
+      ]
+    },
+    {
+      "ref": "github.com/Calcium-Ion/moejs@v0.1.0-alpha.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/ClickHouse/ch-go@v0.71.0",
+      "dependsOn": [
+        "github.com/go-faster/city@v1.0.1",
+        "github.com/go-faster/errors@v0.7.1",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/klauspost/compress@v1.18.7",
+        "github.com/pierrec/lz4/v4@v4.1.25",
+        "github.com/segmentio/asm@v1.2.1",
+        "go.opentelemetry.io/otel/trace@v1.41.0"
+      ]
+    },
+    {
+      "ref": "github.com/ClickHouse/clickhouse-go/v2@v2.46.0",
+      "dependsOn": [
+        "github.com/ClickHouse/ch-go@v0.71.0",
+        "github.com/andybalholm/brotli@v1.2.0",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/paulmach/orb@v0.12.0",
+        "github.com/shopspring/decimal@v1.4.0",
+        "go.opentelemetry.io/otel/trace@v1.41.0",
+        "go.yaml.in/yaml/v3@v3.0.5"
+      ]
+    },
+    {
+      "ref": "github.com/DmitriyVTitov/size@v1.5.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/QuantumNous/new-api/relaykit@6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+      "dependsOn": [
+        "github.com/google/uuid@v1.6.0",
+        "github.com/samber/lo@v1.53.0",
+        "github.com/tidwall/gjson@v1.19.0",
+        "github.com/tidwall/sjson@v1.2.5"
+      ]
+    },
+    {
+      "ref": "github.com/QuantumNous/new-api/tokenkit@6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+      "dependsOn": [
+        "github.com/tiktoken-go/tokenizer@v0.8.1"
+      ]
+    },
+    {
+      "ref": "github.com/QuantumNous/new-api@6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+      "dependsOn": [
+        "github.com/Azure/go-ntlmssp@v0.1.1",
+        "github.com/Calcium-Ion/go-epay@v0.0.5",
+        "github.com/Calcium-Ion/moejs@v0.1.0-alpha.7",
+        "github.com/ClickHouse/clickhouse-go/v2@v2.46.0",
+        "github.com/QuantumNous/new-api/relaykit@6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+        "github.com/QuantumNous/new-api/tokenkit@6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
+        "github.com/abema/go-mp4@v1.4.1",
+        "github.com/andybalholm/brotli@v1.2.0",
+        "github.com/anknown/ahocorasick@v0.0.0-20190904063843-d75dbd5169c0",
+        "github.com/aws/aws-sdk-go-v2/credentials@v1.19.10",
+        "github.com/aws/aws-sdk-go-v2/service/bedrockruntime@v1.50.4",
+        "github.com/aws/aws-sdk-go-v2@v1.41.5",
+        "github.com/aws/smithy-go@v1.24.2",
+        "github.com/bytedance/gopkg@v0.1.3",
+        "github.com/casbin/casbin/v2@v2.135.0",
+        "github.com/coreos/go-oidc/v3@v3.21.0",
+        "github.com/expr-lang/expr@v1.17.8",
+        "github.com/gin-contrib/cors@v1.7.2",
+        "github.com/gin-contrib/gzip@v0.0.6",
+        "github.com/gin-contrib/static@v0.0.1",
+        "github.com/gin-gonic/gin@v1.9.1",
+        "github.com/glebarez/go-sqlite@v1.21.2",
+        "github.com/glebarez/sqlite@v1.11.0",
+        "github.com/go-audio/aiff@v1.1.0",
+        "github.com/go-audio/wav@v1.1.0",
+        "github.com/go-playground/validator/v10@v10.20.0",
+        "github.com/go-redis/redis/v8@v8.11.5",
+        "github.com/go-sql-driver/mysql@v1.7.0",
+        "github.com/go-webauthn/webauthn@v0.14.0",
+        "github.com/golang-jwt/jwt/v5@v5.3.0",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/gorilla/websocket@v1.5.3",
+        "github.com/grafana/pyroscope-go@v1.2.7",
+        "github.com/jackc/pgx/v5@v5.9.2",
+        "github.com/jfreymuth/oggvorbis@v1.0.5",
+        "github.com/jinzhu/copier@v0.4.0",
+        "github.com/joho/godotenv@v1.5.1",
+        "github.com/klauspost/compress@v1.18.7",
+        "github.com/mewkiz/flac@v1.0.13",
+        "github.com/nicksnyder/go-i18n/v2@v2.6.1",
+        "github.com/pkg/errors@v0.9.1",
+        "github.com/pquerna/otp@v1.5.0",
+        "github.com/prometheus/common@v0.62.0",
+        "github.com/samber/hot@v0.11.0",
+        "github.com/samber/lo@v1.53.0",
+        "github.com/shirou/gopsutil@v3.21.11+incompatible",
+        "github.com/shopspring/decimal@v1.4.0",
+        "github.com/stripe/stripe-go/v81@v81.4.0",
+        "github.com/tcolgate/mp3@v0.0.0-20170426193717-e79c5a46d300",
+        "github.com/thanhpk/randstr@v1.0.6",
+        "github.com/tidwall/gjson@v1.19.0",
+        "github.com/tidwall/sjson@v1.2.5",
+        "github.com/waffo-com/waffo-go@v1.3.2",
+        "github.com/waffo-com/waffo-pancake-sdk-go@v0.3.1",
+        "github.com/yapingcat/gomedia@v0.0.0-20240906162731-17feea57090c",
+        "golang.org/x/crypto@v0.52.0",
+        "golang.org/x/image@v0.41.0",
+        "golang.org/x/net@v0.55.0",
+        "golang.org/x/oauth2@v0.36.0",
+        "golang.org/x/sync@v0.20.0",
+        "golang.org/x/sys@v0.45.0",
+        "golang.org/x/text@v0.37.0",
+        "gopkg.in/yaml.v3@v3.0.1",
+        "gorm.io/driver/clickhouse@v0.6.0",
+        "gorm.io/driver/mysql@v1.5.7",
+        "gorm.io/driver/postgres@v1.5.9",
+        "gorm.io/gorm@v1.25.12"
+      ]
+    },
+    {
+      "ref": "github.com/abema/go-mp4@v1.4.1",
+      "dependsOn": [
+        "github.com/google/uuid@v1.6.0"
+      ]
+    },
+    {
+      "ref": "github.com/andybalholm/brotli@v1.2.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/anknown/ahocorasick@v0.0.0-20190904063843-d75dbd5169c0",
+      "dependsOn": [
+        "github.com/anknown/darts@v0.0.0-20151216065714-83ff685239e6"
+      ]
+    },
+    {
+      "ref": "github.com/anknown/darts@v0.0.0-20151216065714-83ff685239e6",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream@v1.7.8",
+      "dependsOn": [
+        "github.com/aws/smithy-go@v1.24.2"
+      ]
+    },
+    {
+      "ref": "github.com/aws/aws-sdk-go-v2/credentials@v1.19.10",
+      "dependsOn": [
+        "github.com/aws/aws-sdk-go-v2@v1.41.5"
+      ]
+    },
+    {
+      "ref": "github.com/aws/aws-sdk-go-v2/internal/configsources@v1.4.21",
+      "dependsOn": [
+        "github.com/aws/aws-sdk-go-v2@v1.41.5"
+      ]
+    },
+    {
+      "ref": "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2@v2.7.21",
+      "dependsOn": [
+        "github.com/aws/aws-sdk-go-v2@v1.41.5",
+        "github.com/aws/smithy-go@v1.24.2"
+      ]
+    },
+    {
+      "ref": "github.com/aws/aws-sdk-go-v2/service/bedrockruntime@v1.50.4",
+      "dependsOn": [
+        "github.com/aws/aws-sdk-go-v2/aws/protocol/eventstream@v1.7.8",
+        "github.com/aws/aws-sdk-go-v2/internal/configsources@v1.4.21",
+        "github.com/aws/aws-sdk-go-v2/internal/endpoints/v2@v2.7.21",
+        "github.com/aws/aws-sdk-go-v2@v1.41.5",
+        "github.com/aws/smithy-go@v1.24.2"
+      ]
+    },
+    {
+      "ref": "github.com/aws/aws-sdk-go-v2@v1.41.5",
+      "dependsOn": [
+        "github.com/aws/smithy-go@v1.24.2"
+      ]
+    },
+    {
+      "ref": "github.com/aws/smithy-go@v1.24.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/beorn7/perks@v1.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/bmatcuk/doublestar/v4@v4.6.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/boombuler/barcode@v1.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/bytedance/gopkg@v0.1.3",
+      "dependsOn": [
+        "golang.org/x/sync@v0.20.0"
+      ]
+    },
+    {
+      "ref": "github.com/casbin/casbin/v2@v2.135.0",
+      "dependsOn": [
+        "github.com/bmatcuk/doublestar/v4@v4.6.1",
+        "github.com/casbin/govaluate@v1.10.0",
+        "github.com/google/uuid@v1.6.0"
+      ]
+    },
+    {
+      "ref": "github.com/casbin/govaluate@v1.10.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/cespare/xxhash/v2@v2.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/coreos/go-oidc/v3@v3.21.0",
+      "dependsOn": [
+        "github.com/go-jose/go-jose/v4@v4.1.4",
+        "golang.org/x/oauth2@v0.36.0"
+      ]
+    },
+    {
+      "ref": "github.com/dgryski/go-rendezvous@v0.0.0-20200823014737-9f7001d12a5f",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/dlclark/regexp2/v2@v2.5.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/dustin/go-humanize@v1.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/expr-lang/expr@v1.17.8",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/fxamacker/cbor/v2@v2.9.0",
+      "dependsOn": [
+        "github.com/x448/float16@v0.8.4"
+      ]
+    },
+    {
+      "ref": "github.com/gabriel-vasile/mimetype@v1.4.3",
+      "dependsOn": [
+        "golang.org/x/net@v0.55.0"
+      ]
+    },
+    {
+      "ref": "github.com/gin-contrib/cors@v1.7.2",
+      "dependsOn": [
+        "github.com/gin-gonic/gin@v1.9.1"
+      ]
+    },
+    {
+      "ref": "github.com/gin-contrib/gzip@v0.0.6",
+      "dependsOn": [
+        "github.com/gin-gonic/gin@v1.9.1"
+      ]
+    },
+    {
+      "ref": "github.com/gin-contrib/sse@v0.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/gin-contrib/static@v0.0.1",
+      "dependsOn": [
+        "github.com/gin-gonic/gin@v1.9.1"
+      ]
+    },
+    {
+      "ref": "github.com/gin-gonic/gin@v1.9.1",
+      "dependsOn": [
+        "github.com/gin-contrib/sse@v0.1.0",
+        "github.com/go-playground/validator/v10@v10.20.0",
+        "github.com/mattn/go-isatty@v0.0.20",
+        "github.com/pelletier/go-toml/v2@v2.2.1",
+        "github.com/ugorji/go/codec@v1.2.12",
+        "golang.org/x/net@v0.55.0",
+        "google.golang.org/protobuf@v1.36.5",
+        "gopkg.in/yaml.v3@v3.0.1"
+      ]
+    },
+    {
+      "ref": "github.com/glebarez/go-sqlite@v1.21.2",
+      "dependsOn": [
+        "golang.org/x/sys@v0.45.0",
+        "modernc.org/libc@v1.66.10",
+        "modernc.org/sqlite@v1.40.1"
+      ]
+    },
+    {
+      "ref": "github.com/glebarez/sqlite@v1.11.0",
+      "dependsOn": [
+        "github.com/glebarez/go-sqlite@v1.21.2",
+        "gorm.io/gorm@v1.25.12",
+        "modernc.org/sqlite@v1.40.1"
+      ]
+    },
+    {
+      "ref": "github.com/go-audio/aiff@v1.1.0",
+      "dependsOn": [
+        "github.com/go-audio/audio@v1.0.0"
+      ]
+    },
+    {
+      "ref": "github.com/go-audio/audio@v1.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/go-audio/riff@v1.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/go-audio/wav@v1.1.0",
+      "dependsOn": [
+        "github.com/go-audio/audio@v1.0.0",
+        "github.com/go-audio/riff@v1.0.0"
+      ]
+    },
+    {
+      "ref": "github.com/go-faster/city@v1.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/go-faster/errors@v0.7.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/go-jose/go-jose/v4@v4.1.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/go-playground/locales@v0.14.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/go-playground/universal-translator@v0.18.1",
+      "dependsOn": [
+        "github.com/go-playground/locales@v0.14.1"
+      ]
+    },
+    {
+      "ref": "github.com/go-playground/validator/v10@v10.20.0",
+      "dependsOn": [
+        "github.com/gabriel-vasile/mimetype@v1.4.3",
+        "github.com/go-playground/universal-translator@v0.18.1",
+        "github.com/leodido/go-urn@v1.4.0",
+        "golang.org/x/crypto@v0.52.0",
+        "golang.org/x/text@v0.37.0"
+      ]
+    },
+    {
+      "ref": "github.com/go-redis/redis/v8@v8.11.5",
+      "dependsOn": [
+        "github.com/cespare/xxhash/v2@v2.3.0",
+        "github.com/dgryski/go-rendezvous@v0.0.0-20200823014737-9f7001d12a5f"
+      ]
+    },
+    {
+      "ref": "github.com/go-sql-driver/mysql@v1.7.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/go-webauthn/webauthn@v0.14.0",
+      "dependsOn": [
+        "github.com/fxamacker/cbor/v2@v2.9.0",
+        "github.com/go-webauthn/x@v0.1.25",
+        "github.com/golang-jwt/jwt/v5@v5.3.0",
+        "github.com/google/go-tpm@v0.9.5",
+        "github.com/google/uuid@v1.6.0",
+        "github.com/mitchellh/mapstructure@v1.5.0"
+      ]
+    },
+    {
+      "ref": "github.com/go-webauthn/x@v0.1.25",
+      "dependsOn": [
+        "golang.org/x/crypto@v0.52.0"
+      ]
+    },
+    {
+      "ref": "github.com/golang-jwt/jwt/v5@v5.3.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/google/go-tpm@v0.9.5",
+      "dependsOn": [
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "github.com/google/uuid@v1.6.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/gorilla/websocket@v1.5.3",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/grafana/pyroscope-go/godeltaprof@v0.1.9",
+      "dependsOn": [
+        "github.com/klauspost/compress@v1.18.7"
+      ]
+    },
+    {
+      "ref": "github.com/grafana/pyroscope-go@v1.2.7",
+      "dependsOn": [
+        "github.com/grafana/pyroscope-go/godeltaprof@v0.1.9"
+      ]
+    },
+    {
+      "ref": "github.com/hashicorp/go-version@v1.8.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/icza/bitio@v1.1.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/jackc/pgpassfile@v1.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/jackc/pgx/v5@v5.9.2",
+      "dependsOn": [
+        "github.com/jackc/pgpassfile@v1.0.0",
+        "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761",
+        "github.com/jackc/puddle/v2@v2.2.2",
+        "golang.org/x/text@v0.37.0"
+      ]
+    },
+    {
+      "ref": "github.com/jackc/puddle/v2@v2.2.2",
+      "dependsOn": [
+        "golang.org/x/sync@v0.20.0"
+      ]
+    },
+    {
+      "ref": "github.com/jfreymuth/oggvorbis@v1.0.5",
+      "dependsOn": [
+        "github.com/jfreymuth/vorbis@v1.0.2"
+      ]
+    },
+    {
+      "ref": "github.com/jfreymuth/vorbis@v1.0.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/jinzhu/copier@v0.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/jinzhu/inflection@v1.0.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/jinzhu/now@v1.1.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/joho/godotenv@v1.5.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/klauspost/compress@v1.18.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/leodido/go-urn@v1.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/mattn/go-isatty@v0.0.20",
+      "dependsOn": [
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "github.com/mewkiz/flac@v1.0.13",
+      "dependsOn": [
+        "github.com/icza/bitio@v1.1.0",
+        "github.com/mewkiz/pkg@v0.0.0-20250417130911-3f050ff8c56d"
+      ]
+    },
+    {
+      "ref": "github.com/mewkiz/pkg@v0.0.0-20250417130911-3f050ff8c56d",
+      "dependsOn": [
+        "github.com/mewpkg/term@v0.0.0-20241026122259-37a80af23985"
+      ]
+    },
+    {
+      "ref": "github.com/mewpkg/term@v0.0.0-20241026122259-37a80af23985",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/mitchellh/mapstructure@v1.5.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/nicksnyder/go-i18n/v2@v2.6.1",
+      "dependsOn": [
+        "golang.org/x/text@v0.37.0"
+      ]
+    },
+    {
+      "ref": "github.com/paulmach/orb@v0.12.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/pelletier/go-toml/v2@v2.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/pierrec/lz4/v4@v4.1.25",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/pkg/errors@v0.9.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/pquerna/otp@v1.5.0",
+      "dependsOn": [
+        "github.com/boombuler/barcode@v1.1.0"
+      ]
+    },
+    {
+      "ref": "github.com/prometheus/client_golang@v1.22.0",
+      "dependsOn": [
+        "github.com/beorn7/perks@v1.0.1",
+        "github.com/cespare/xxhash/v2@v2.3.0",
+        "github.com/prometheus/client_model@v0.6.1",
+        "github.com/prometheus/common@v0.62.0",
+        "github.com/prometheus/procfs@v0.15.1",
+        "google.golang.org/protobuf@v1.36.5"
+      ]
+    },
+    {
+      "ref": "github.com/prometheus/client_model@v0.6.1",
+      "dependsOn": [
+        "google.golang.org/protobuf@v1.36.5"
+      ]
+    },
+    {
+      "ref": "github.com/prometheus/common@v0.62.0",
+      "dependsOn": [
+        "github.com/munnerz/goautoneg@v0.0.0-20191010083416-a7dc8b61c822",
+        "github.com/prometheus/client_model@v0.6.1",
+        "google.golang.org/protobuf@v1.36.5"
+      ]
+    },
+    {
+      "ref": "github.com/prometheus/procfs@v0.15.1",
+      "dependsOn": [
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/samber/go-singleflightx@v0.3.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/samber/hot@v0.11.0",
+      "dependsOn": [
+        "github.com/DmitriyVTitov/size@v1.5.0",
+        "github.com/prometheus/client_golang@v1.22.0",
+        "github.com/samber/go-singleflightx@v0.3.2"
+      ]
+    },
+    {
+      "ref": "github.com/samber/lo@v1.53.0",
+      "dependsOn": [
+        "golang.org/x/text@v0.37.0"
+      ]
+    },
+    {
+      "ref": "github.com/segmentio/asm@v1.2.1",
+      "dependsOn": [
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "github.com/shirou/gopsutil@v3.21.11+incompatible",
+      "dependsOn": [
+        "github.com/tklauser/go-sysconf@v0.3.12",
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "github.com/shopspring/decimal@v1.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/stripe/stripe-go/v81@v81.4.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/tcolgate/mp3@v0.0.0-20170426193717-e79c5a46d300",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/thanhpk/randstr@v1.0.6",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/tidwall/gjson@v1.19.0",
+      "dependsOn": [
+        "github.com/tidwall/match@v1.1.1",
+        "github.com/tidwall/pretty@v1.2.1"
+      ]
+    },
+    {
+      "ref": "github.com/tidwall/match@v1.1.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/tidwall/pretty@v1.2.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/tidwall/sjson@v1.2.5",
+      "dependsOn": [
+        "github.com/tidwall/gjson@v1.19.0"
+      ]
+    },
+    {
+      "ref": "github.com/tiktoken-go/tokenizer@v0.8.1",
+      "dependsOn": [
+        "github.com/dlclark/regexp2/v2@v2.5.1"
+      ]
+    },
+    {
+      "ref": "github.com/tklauser/go-sysconf@v0.3.12",
+      "dependsOn": [
+        "github.com/tklauser/numcpus@v0.6.1",
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "github.com/tklauser/numcpus@v0.6.1",
+      "dependsOn": [
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "github.com/ugorji/go/codec@v1.2.12",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/waffo-com/waffo-go@v1.3.2",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/waffo-com/waffo-pancake-sdk-go@v0.3.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/x448/float16@v0.8.4",
+      "dependsOn": []
+    },
+    {
+      "ref": "github.com/yapingcat/gomedia@v0.0.0-20240906162731-17feea57090c",
+      "dependsOn": []
+    },
+    {
+      "ref": "go.opentelemetry.io/otel/trace@v1.41.0",
+      "dependsOn": [
+        "go.opentelemetry.io/otel@v1.41.0"
+      ]
+    },
+    {
+      "ref": "go.opentelemetry.io/otel@v1.41.0",
+      "dependsOn": [
+        "github.com/cespare/xxhash/v2@v2.3.0"
+      ]
+    },
+    {
+      "ref": "go.yaml.in/yaml/v3@v3.0.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "golang.org/x/crypto@v0.52.0",
+      "dependsOn": [
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "golang.org/x/exp@v0.0.0-20250620022241-b7579e27df2b",
+      "dependsOn": []
+    },
+    {
+      "ref": "golang.org/x/image@v0.41.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "golang.org/x/net@v0.55.0",
+      "dependsOn": [
+        "golang.org/x/text@v0.37.0"
+      ]
+    },
+    {
+      "ref": "golang.org/x/oauth2@v0.36.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "golang.org/x/sync@v0.20.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "golang.org/x/sys@v0.45.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "golang.org/x/text@v0.37.0",
+      "dependsOn": []
+    },
+    {
+      "ref": "google.golang.org/protobuf@v1.36.5",
+      "dependsOn": []
+    },
+    {
+      "ref": "gopkg.in/yaml.v3@v3.0.1",
+      "dependsOn": []
+    },
+    {
+      "ref": "gorm.io/driver/clickhouse@v0.6.0",
+      "dependsOn": [
+        "github.com/ClickHouse/clickhouse-go/v2@v2.46.0",
+        "github.com/hashicorp/go-version@v1.8.0",
+        "gorm.io/gorm@v1.25.12"
+      ]
+    },
+    {
+      "ref": "gorm.io/driver/mysql@v1.5.7",
+      "dependsOn": [
+        "github.com/go-sql-driver/mysql@v1.7.0",
+        "gorm.io/gorm@v1.25.12"
+      ]
+    },
+    {
+      "ref": "gorm.io/driver/postgres@v1.5.9",
+      "dependsOn": [
+        "github.com/jackc/pgx/v5@v5.9.2",
+        "gorm.io/gorm@v1.25.12"
+      ]
+    },
+    {
+      "ref": "gorm.io/gorm@v1.25.12",
+      "dependsOn": [
+        "github.com/jinzhu/inflection@v1.0.0",
+        "github.com/jinzhu/now@v1.1.5",
+        "golang.org/x/text@v0.37.0"
+      ]
+    },
+    {
+      "ref": "modernc.org/libc@v1.66.10",
+      "dependsOn": [
+        "github.com/dustin/go-humanize@v1.0.1",
+        "github.com/google/uuid@v1.6.0",
+        "golang.org/x/exp@v0.0.0-20250620022241-b7579e27df2b",
+        "golang.org/x/sys@v0.45.0",
+        "modernc.org/mathutil@v1.7.1",
+        "modernc.org/memory@v1.11.0"
+      ]
+    },
+    {
+      "ref": "modernc.org/mathutil@v1.7.1",
+      "dependsOn": [
+        "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec"
+      ]
+    },
+    {
+      "ref": "modernc.org/memory@v1.11.0",
+      "dependsOn": [
+        "golang.org/x/sys@v0.45.0"
+      ]
+    },
+    {
+      "ref": "modernc.org/sqlite@v1.40.1",
+      "dependsOn": [
+        "modernc.org/libc@v1.66.10"
+      ]
+    }
+  ]
+}

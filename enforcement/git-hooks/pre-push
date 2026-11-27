@@ -1,0 +1,19 @@
+#!/usr/bin/env sh
+set -eu
+ROOT=$(git rev-parse --show-toplevel)
+"${PYTHON:-python}" "$ROOT/scripts/self-test.py"
+if [ -f "$ROOT/package.json" ]; then
+  if [ -f "$ROOT/pnpm-workspace.yaml" ]; then
+    if command -v pnpm >/dev/null 2>&1; then pnpm test
+    elif command -v corepack >/dev/null 2>&1; then corepack pnpm test
+    else echo "pnpm workspace requires pnpm or corepack" >&2; exit 127
+    fi
+  elif [ -f "$ROOT/package-lock.json" ] || [ -f "$ROOT/npm-shrinkwrap.json" ]; then npm test
+  elif [ -f "$ROOT/yarn.lock" ]; then yarn test
+  elif [ -f "$ROOT/bun.lock" ] || [ -f "$ROOT/bun.lockb" ]; then bun test
+  else echo "cannot determine package manager" >&2; exit 127
+  fi
+elif [ -f "$ROOT/pyproject.toml" ]; then python -m pytest
+elif [ -f "$ROOT/go.mod" ]; then go test ./...
+elif [ -f "$ROOT/Cargo.toml" ]; then cargo test
+fi

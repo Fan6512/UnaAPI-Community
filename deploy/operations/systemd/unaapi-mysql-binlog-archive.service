@@ -1,0 +1,17 @@
+[Unit]
+Description=UnaAPI MySQL binlog 加密归档
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+ConditionPathExists=/etc/unaapi/ops/operations.env
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/unaapi/ops/operations.env
+ExecStart=/usr/bin/env bash /opt/unaapi-ops/bin/mysql-binlog-archive.sh
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=45m

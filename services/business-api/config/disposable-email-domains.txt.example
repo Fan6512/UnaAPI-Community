@@ -1,0 +1,4 @@
+# Copy this file outside the release artifact, maintain it as versioned operations data,
+# and set DISPOSABLE_EMAIL_DOMAINS_FILE to the absolute path.
+# One lowercase domain per line; comments and blank lines are ignored.
+example.invalid

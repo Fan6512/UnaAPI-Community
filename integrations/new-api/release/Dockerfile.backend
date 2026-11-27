@@ -1,0 +1,32 @@
+ARG GO_IMAGE
+
+FROM ${GO_IMAGE} AS builder
+ARG RESULT_TREE
+ARG GOPROXY
+ARG GOSUMDB
+WORKDIR /src
+COPY . .
+# 发行镜像仅提供后端；空占位满足 go:embed，不构建或携带 NewAPI Web 前端。
+# Go 模块与编译缓存只服务本次构建，成功后在同一层删除，避免 legacy builder 固化临时缓存。
+RUN rm -rf web/dist \
+    && mkdir -p web/dist \
+    && printf 'backend only\n' > web/dist/index.html \
+    && GOMODCACHE=/tmp/unaapi-go-mod GOCACHE=/tmp/unaapi-go-build \
+       GOPROXY="$GOPROXY" GOSUMDB="$GOSUMDB" CGO_ENABLED=0 \
+       go build -trimpath -ldflags "-s -w -X 'github.com/QuantumNous/new-api/common.Version=una-${RESULT_TREE}'" -o /out/new-api . \
+    && rm -rf /tmp/unaapi-go-mod /tmp/unaapi-go-build
+
+FROM scratch
+ARG UPSTREAM_COMMIT
+ARG RESULT_TREE
+LABEL org.opencontainers.image.source="https://github.com/QuantumNous/new-api" \
+      org.opencontainers.image.revision="${UPSTREAM_COMMIT}" \
+      com.unaapi.new-api.result-tree="${RESULT_TREE}" \
+      com.unaapi.new-api.frontend="not-deployed"
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=builder /usr/share/zoneinfo /usr/share/zoneinfo
+COPY --from=builder /out/new-api /new-api
+COPY LICENSE NOTICE THIRD-PARTY-LICENSES.md /licenses/
+EXPOSE 3000
+WORKDIR /data
+ENTRYPOINT ["/new-api"]

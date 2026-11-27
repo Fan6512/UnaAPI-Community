@@ -1,0 +1,243 @@
+rule_files:
+  - ../alerts/unaapi.rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: business state failures trigger actionable alerts
+    interval: 1m
+    input_series:
+      - series: 'up{job="business-api"}'
+        values: '1 1 1 1 1 1 1'
+      - series: 'unaapi_business_build_info{job="business-api"}'
+        values: '1 1 1 1 1 1 1'
+      - series: 'unaapi_business_snapshot_success{job="business-api"}'
+        values: '0 0 0 0 0 0 0'
+      - series: 'unaapi_billing_unbilled_requests{job="business-api"}'
+        values: '3 3 3 3 3 3 3'
+      - series: 'unaapi_billing_oldest_unbilled_age_seconds{job="business-api"}'
+        values: '700 760 820 880 940 1000 1060'
+      - series: 'unaapi_payment_paid_uncredited_orders{job="business-api"}'
+        values: '1 1 1 1 1 1 1'
+      - series: 'unaapi_payment_oldest_paid_uncredited_age_seconds{job="business-api"}'
+        values: '400 460 520 580 640 700 760'
+      - series: 'unaapi_billing_ingest_dead_letters{job="business-api"}'
+        values: '1 1 1 1 1 1 1'
+      - series: 'unaapi_outbox_dead_letter_events{job="business-api"}'
+        values: '1 1 1 1 1 1 1'
+      - series: 'unaapi_channel_mirror_drift{job="business-api"}'
+        values: '2 2 2 2 2 2 2'
+      - series: 'unaapi_channel_oldest_mirror_drift_age_seconds{job="business-api"}'
+        values: '120 180 240 300 360 420 480'
+      - series: 'unaapi_billing_ingest_last_success_age_seconds{job="business-api"}'
+        values: '700 760 820 880 940 1000 1060'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: UnaAPIBusinessSnapshotFailed
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations:
+              summary: "Business API 业务快照失败"
+              description: "指标端点可访问，但持久化业务状态读取已连续失败 2 分钟。"
+              runbook: "deploy/monitoring/README.md#业务快照失败"
+      - eval_time: 6m
+        alertname: UnaAPIBillingSettlementBacklog
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations:
+              summary: "计费结算持续积压"
+              description: "存在未结算请求，最老一条已超过 10 分钟且持续 5 分钟。"
+              runbook: "deploy/monitoring/README.md#计费结算积压"
+      - eval_time: 6m
+        alertname: UnaAPIPaymentCreditBacklog
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations:
+              summary: "已支付订单未及时入账"
+              description: "存在 paid 未 credited 订单，最老一笔已超过 5 分钟。"
+              runbook: "deploy/monitoring/README.md#支付入账积压"
+      - eval_time: 6m
+        alertname: UnaAPIBillingIngestDeadLetter
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations:
+              summary: "计费摄取出现死信"
+              description: "至少一条计费摄取记录已进入 dead letter。"
+              runbook: "deploy/monitoring/README.md#计费摄取死信"
+      - eval_time: 6m
+        alertname: UnaAPIOutboxDeadLetter
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations:
+              summary: "业务 outbox 出现死信"
+              description: "至少一个业务 outbox 事件已进入 dead letter。"
+              runbook: "deploy/monitoring/README.md#outbox-死信"
+      - eval_time: 6m
+        alertname: UnaAPIChannelMirrorDrift
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations:
+              summary: "渠道镜像未收敛"
+              description: "活动渠道映射与 NewAPI 镜像已超过 60 秒未收敛。"
+              runbook: "deploy/monitoring/README.md#渠道镜像漂移"
+      - eval_time: 6m
+        alertname: UnaAPIBillingIngestStale
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: warning}
+            exp_annotations:
+              summary: "计费摄取长期无成功记录"
+              description: "计费摄取尚未初始化或最近成功已超过 10 分钟；需结合上游日志边界判断。"
+              runbook: "deploy/monitoring/README.md#计费摄取陈旧"
+
+  - name: missing business metric contract triggers alert
+    interval: 1m
+    input_series:
+      - series: 'up{job="business-api"}'
+        values: '1 1 1 1'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: UnaAPIBusinessMetricsMissing
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations:
+              summary: "Business API 指标缺失"
+              description: "Prometheus 已连续 2 分钟没有收到 Business API 指标契约。"
+              runbook: "deploy/monitoring/README.md#business-api-指标缺失"
+
+  - name: sustained five hundred rate triggers alert
+    interval: 1m
+    input_series:
+      - series: 'unaapi_business_http_requests_total{job="business-api",route="/api/v1/models"}'
+        values: '0+10x10'
+      - series: 'unaapi_business_http_errors_total{job="business-api",route="/api/v1/models"}'
+        values: '0+1x10'
+    alert_rule_test:
+      - eval_time: 8m
+        alertname: UnaAPIBusinessHighErrorRate
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: "Business API 5xx 比例过高"
+              description: "最近 5 分钟至少 20 个请求，5xx 比例持续超过 5%。"
+              runbook: "deploy/monitoring/README.md#business-api-高错误率"
+
+  - name: referral alerts fire after strict durations
+    interval: 1m
+    input_series:
+      - series: 'unaapi_referral_previous_day_incomplete_after_0030{job="business-api"}'
+        values: '1x7'
+      - series: 'unaapi_referral_incomplete_settlements{job="business-api"}'
+        values: '1x7'
+      - series: 'unaapi_referral_oldest_incomplete_age_seconds{job="business-api"}'
+        values: '601x7'
+      - series: 'unaapi_referral_retry_backlog{job="business-api"}'
+        values: '1x7'
+      - series: 'unaapi_referral_oldest_retry_age_seconds{job="business-api"}'
+        values: '301x7'
+      - series: 'unaapi_wallet_invariant_failures{job="business-api"}'
+        values: '1x7'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: UnaAPIReferralPreviousDayIncomplete
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations: {summary: "前一日邀请返利未按时完成", description: "Asia/Shanghai 00:30 后仍有前一业务日的 worker 合格日结未完成。", runbook: "deploy/monitoring/README.md#邀请返利日结未完成"}
+      - eval_time: 6m
+        alertname: UnaAPIReferralSettlementBacklog
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations: {summary: "邀请返利日结持续积压", description: "存在 worker 合格日结，最老一项超过 10 分钟且持续 5 分钟仍未完成。", runbook: "deploy/monitoring/README.md#邀请返利日结积压"}
+      - eval_time: 6m
+        alertname: UnaAPIReferralRetryBacklog
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: warning}
+            exp_annotations: {summary: "邀请返利重试积压", description: "存在 retryable_failed 日结，最老一项超过 5 分钟。", runbook: "deploy/monitoring/README.md#邀请返利重试积压"}
+      - eval_time: 6m
+        alertname: UnaAPIWalletInvariantFailure
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: critical}
+            exp_annotations: {summary: "钱包持久化不变量失败", description: "钱包来源投影或支付资金守恒事实不一致。", runbook: "deploy/monitoring/README.md#钱包不变量失败"}
+
+  - name: backlog exact threshold and duration stay quiet
+    interval: 1m
+    input_series:
+      - series: 'unaapi_referral_incomplete_settlements{job="business-api"}'
+        values: '1x6'
+      - series: 'unaapi_referral_oldest_incomplete_age_seconds{job="business-api"}'
+        values: '600 601 601 601 601 601'
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: UnaAPIReferralSettlementBacklog
+        exp_alerts: []
+
+  - name: zero incomplete never fires backlog
+    interval: 1m
+    input_series:
+      - series: 'unaapi_referral_incomplete_settlements{job="business-api"}'
+        values: '0x7'
+      - series: 'unaapi_referral_oldest_incomplete_age_seconds{job="business-api"}'
+        values: '601x7'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: UnaAPIReferralSettlementBacklog
+        exp_alerts: []
+
+  - name: zero previous day incomplete before or after boundary stays quiet
+    interval: 1m
+    input_series:
+      - series: 'unaapi_referral_previous_day_incomplete_after_0030{job="business-api"}'
+        values: '0x7'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: UnaAPIReferralPreviousDayIncomplete
+        exp_alerts: []
+
+  - name: zero wallet invariant failures stay quiet
+    interval: 1m
+    input_series:
+      - series: 'unaapi_wallet_invariant_failures{job="business-api"}'
+        values: '0x7'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: UnaAPIWalletInvariantFailure
+        exp_alerts: []
+
+  - name: manual review counter increase fires despite net zero gauge
+    interval: 1m
+    input_series:
+      - series: 'unaapi_referral_manual_review{job="business-api"}'
+        values: '2x16'
+      - series: 'unaapi_referral_manual_review_total{job="business-api"}'
+        values: '10x8 11x8'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: UnaAPIReferralManualReviewGrowing
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: warning}
+            exp_annotations: {summary: "邀请返利人工审查增长", description: "最近 15 分钟出现新的 manual_review 日结目标。", runbook: "deploy/monitoring/README.md#邀请返利人工审查"}
+
+  - name: manual review gauge changes without new target stay quiet
+    interval: 1m
+    input_series:
+      - series: 'unaapi_referral_manual_review{job="business-api"}'
+        values: '2x8 3 2x7'
+      - series: 'unaapi_referral_manual_review_total{job="business-api"}'
+        values: '10x16'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: UnaAPIReferralManualReviewGrowing
+        exp_alerts: []
+
+  - name: manual review counter increase fires with gauge increase
+    interval: 1m
+    input_series:
+      - series: 'unaapi_referral_manual_review{job="business-api"}'
+        values: '2x8 3x8'
+      - series: 'unaapi_referral_manual_review_total{job="business-api"}'
+        values: '10x8 11x8'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: UnaAPIReferralManualReviewGrowing
+        exp_alerts:
+          - exp_labels: {job: business-api, severity: warning}
+            exp_annotations: {summary: "邀请返利人工审查增长", description: "最近 15 分钟出现新的 manual_review 日结目标。", runbook: "deploy/monitoring/README.md#邀请返利人工审查"}

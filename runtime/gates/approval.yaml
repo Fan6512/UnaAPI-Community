@@ -1,0 +1,20 @@
+gates:
+  specification:
+    trigger: material_change
+    action: human_review
+
+  plan:
+    trigger: C3_or_C4
+    action: human_approval
+
+  production:
+    trigger: production_action
+    action: explicit_human_approval
+
+  destructive:
+    trigger: destructive_action
+    action: explicit_human_approval
+
+  critical:
+    trigger: R4
+    action: explicit_human_approval

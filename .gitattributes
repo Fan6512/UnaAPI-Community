@@ -1,0 +1,37 @@
+integrations/new-api/artifacts/*.bundle -text
+# U1 原始证据按字节保留，避免 Windows 换行转换破坏 SHA-256 复核。
+.ai/evidence/2026-10-24-u1-rc46/** -text
+# U2 原始日志、输入与下载证据同样按字节固定。
+.ai/evidence/2026-10-24-u2-rc46/** -text
+.ai/evidence/2026-10-24-p2-1a/** -text
+# Linux shell 脚本必须保持 LF，避免 Windows checkout/archive 导出 CRLF。
+*.sh text eol=lf
+integrations/new-api/release/licenses/* text eol=lf
+# Filing materials remain in local/history storage but are not source-release inputs.
+备案资料 export-ignore
+其他资料 export-ignore
+# P6 原始证据按字节保留，避免 Windows 换行转换破坏 SHA-256 复核。
+.ai/evidence/2026-10-31-lightweight-build/** -text
+.ai/evidence/2026-11-12-p6-lightweight-build-archive/** -text
+docs/aegis/work/2026-10-31-lightweight-build/** -text
+# P8 归档对象按字节保留；2 份含 CRLF 的原件（17 行）需要关闭换行转换。
+.ai/evidence/2026-11-10-pr45-limited-recheck/** -text
+# P7-1 归档对象为纯 LF，仍关闭换行转换，保证检出字节与来源 SHA256 一致。
+.ai/evidence/2026-11-12-post-batch-t01-t07-archive/** -text
+
+.ai/evidence/2026-11-12-pr54-closeout/** -text
+# IMG-002 PR-D Chat E2E 原始日志按字节保留，保证检出字节与 verification.json 记录的 SHA-256 一致。
+.ai/evidence/2026-11-24-img-002-pr-d/** -text
+# PR #92 隔离机替代 CI 收据按字节保留，保证检出字节与 sha256 复核一致。
+.ai/evidence/2026-11-24-pr92-isolated-ci/** -text
+# PR #92 既有测试修复轮收据按字节保留，保证检出字节与 sha256 复核一致。
+.ai/evidence/2026-11-25-pr92-test-fixes/** -text
+# Keep public-preparation patch hashes stable across platforms.
+.ai/evidence/2026-11-27-public-sanitization/** -text
+# Final F3 receipts and logs retain their original bytes for SHA256 verification.
+.ai/evidence/2026-11-26-pr93-f3-build/** -text
+.ai/evidence/2026-11-27-img-002-admin-build/** -text
+# Preserve targeted candidate-verification receipt bytes.
+.ai/evidence/2026-11-27-pr96-final-verification/** -text
+# Keep the build helper byte-identical on Windows exporters and Linux builders.
+deploy/business-initial/build-candidate.py text eol=lf
