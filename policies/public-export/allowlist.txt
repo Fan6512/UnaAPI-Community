@@ -6,6 +6,7 @@
 .github/pull_request_template.md
 .github/workflows/ci.yml
 .github/workflows/encrypted-history-backup.yml
+.github/workflows/sanitize-embedded-newapi-bundle.yml
 .gitignore
 AGENTS.md
 DEVELOPMENT.md
