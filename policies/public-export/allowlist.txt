@@ -395,7 +395,6 @@ deploy/business-initial/prepare-s59-build.py
 deploy/business-initial/recover-admin.sh
 deploy/business-initial/referral-initial-rule.sql
 deploy/business-initial/s59-images.override.json
-deploy/business-initial/s59-owner-once.ps1
 deploy/business-initial/s59-public-channel-hosts.override.json
 deploy/business-initial/smoke-p09-images.py
 deploy/business-initial/smoke.sh

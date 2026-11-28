@@ -29,7 +29,7 @@ if [[ ${4:-} == --images ]]; then
     [[ $# == 7 ]] || offline_fail '--verify-inputs does not accept a route attestation'
   else
     [[ $# == 8 && ${8} == --callback-route-verified ]] ||
-      offline_fail 'LIVE_ROUTE_NOT_VERIFIED: confirm the live Youqian callback proxy to 127.0.0.1:18082 before passing --callback-route-verified'
+      offline_fail 'LIVE_ROUTE_NOT_VERIFIED: verify the configured callback proxy route before passing --callback-route-verified'
   fi
   [[ $(sha256sum < "$archive" | cut -d' ' -f1) == "$source_sha" ]] ||
     offline_fail 'deployment source SHA256 mismatch'
