@@ -7,8 +7,8 @@
   },
   "fork": {
     "contract_version": "una-internal-contracts.v1",
-    "commit": "23c5e86ae88ff5c486e21109a3ebc46a122c4f07",
-    "tree": "56c32239f4d8dba03b5e8b1897856644e585d0e0",
+    "commit": "684247d33fad3fec7d3019360ce199fd761ca030",
+    "tree": "535c26d788cd315a2ca722e57550716b45a7c39a",
     "contracts": [
       "una-token-provision.v1",
       "una-channel-mirror.v2",
@@ -28,7 +28,7 @@
     {
       "file": "fork-candidate.bundle",
       "format": "git-bundle",
-      "sha256": "1eb0177c8a4934edda86dcc1c6d641a54cd46e4e83a26d3ba0bf96745da14215"
+      "sha256": "66501d694da8d82205c02cf64b8a7468cb39fb30665e11b8782ab6cc4ef361dd"
     }
   ]
 }
