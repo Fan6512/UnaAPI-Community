@@ -22,10 +22,6 @@ ln -s "$release_root/releases/previous" "$release_root/current"
 before=$(readlink -f "$release_root/current")
 
 cp "$installer" "$tmp/install-release.sh"
-sed -i \
-  -e "s|^root=/opt/unaapi-business$|root=$release_root|" \
-  -e "s|^vhost=/www/server/panel/vhost/nginx/unaapi.com.conf$|vhost=$tmp/nginx.conf|" \
-  "$tmp/install-release.sh"
 chmod +x "$tmp/install-release.sh"
 
 tar -czf "$tmp/source.tar.gz" -C "$root" deploy integrations
@@ -74,8 +70,12 @@ exit 0
 EOF
 chmod 755 "$fakebin"/*
 
-real_current=$(readlink -f /opt/unaapi-business/current 2>/dev/null || true)
 set +e
+UNAAPI_INSTALL_ROOT="$release_root" \
+UNAAPI_NGINX_VHOST_PATH="$tmp/nginx.conf" \
+UNAAPI_WEBSITE_CURRENT="$tmp/website/current" \
+UNAAPI_PUBLIC_ORIGIN="http://127.0.0.1:8080" \
+UNAAPI_PUBLIC_HOST="127.0.0.1" \
 PATH="$fakebin:$PATH" "$tmp/install-release.sh" rollback-proof "$tmp/source.tar.gz" \
   0123456789abcdef0123456789abcdef01234567 "$bundle" >"$tmp/run.log" 2>&1
 status=$?
@@ -85,8 +85,8 @@ set -e
 [[ -d "$release_root/releases/rollback-proof" ]] || { echo 'failed release evidence was removed' >&2; exit 1; }
 grep -Eq '"exit_code"[[:space:]]*:[[:space:]]*23' "$release_root/releases/rollback-proof/evidence/smoke-result.json"
 [[ -f "$release_root/releases/rollback-proof/evidence/smoke.log" ]] || { echo 'failed smoke log missing' >&2; exit 1; }
-[[ $(readlink -f /opt/unaapi-business/current 2>/dev/null || true) == "$real_current" ]] || {
-  echo 'real current changed' >&2
+[[ ! -e "$tmp/website/current" ]] || {
+  echo 'website current changed' >&2
   exit 1
 }
 
