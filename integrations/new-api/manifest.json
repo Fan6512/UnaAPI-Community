@@ -7,9 +7,8 @@
   },
   "fork": {
     "contract_version": "una-internal-contracts.v1",
-    "local_branch": "codex/una-img002-prd",
-    "commit": "6e8414c6fce7a0e181a8eb3cbe0dcf2908f6c8ba",
-    "tree": "731676c1f9c63c7f9773d6b80bb80934da37f5d9",
+    "commit": "23c5e86ae88ff5c486e21109a3ebc46a122c4f07",
+    "tree": "56c32239f4d8dba03b5e8b1897856644e585d0e0",
     "contracts": [
       "una-token-provision.v1",
       "una-channel-mirror.v2",
@@ -25,17 +24,11 @@
     ],
     "source_offer_required": true
   },
-  "verification": {
-    "candidate_evidence": "NOT_PUBLIC: internal image-fork E2E receipt is excluded from this community candidate; reproduce via deploy/business-initial/build-candidate.py and scripts/ci gates",
-    "materialize_evidence": "NOT_PUBLIC: superseded by candidate_evidence; never recorded as a public PASS",
-    "production_release": "NOT_AUTHORIZED;NOT_DEPLOYED",
-    "remote_main": "NOT_ASSUMED;FIXED_UPSTREAM_ONLY"
-  },
   "artifacts": [
     {
       "file": "fork-candidate.bundle",
       "format": "git-bundle",
-      "sha256": "d7dbc11b97cc6b29d510fd0e42e86a3c945a512dac6002614bf0fe51639d2cb1"
+      "sha256": "1eb0177c8a4934edda86dcc1c6d641a54cd46e4e83a26d3ba0bf96745da14215"
     }
   ]
 }

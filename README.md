@@ -58,6 +58,10 @@ NewAPI 的上游、Fork 提交、树及制品摘要以 `integrations/new-api/man
 
 本仓库当前为 Source Preview，已验证主体 Go、MySQL/Redis 门禁及最小 Compose；社区候选 Fork/Gateway 镜像构建和完整联动仍未执行，不是完整部署验收。UnaAPI-Community 自有代码采用 AGPL-3.0-only。NewAPI 派生组件的原版权、许可证与修改说明见 `integrations/new-api/release/`。固定上游及 Fork 身份见 `integrations/new-api/manifest.json`。取得完整对应源码：从公开上游 https://github.com/QuantumNous/new-api.git 克隆固定上游提交，再用本仓库 `integrations/new-api/scripts/materialize.ps1 -Destination <new-directory>` 校验并物化所附 Git bundle，得到 manifest 指定的固定 Fork 源码。构建配方、修改清单及许可证位于 `integrations/new-api/release/`。发布二进制或提供网络服务时仍应按适用许可证提供完整对应源码。
 
+## 公开导出与隐私治理
+
+公开文件路径白名单、导出流程、隐私审查清单及自动门禁见 [公开导出与隐私治理规范](docs/governance/PUBLIC_EXPORT_POLICY.md)。新增或重命名跟踪文件必须同步更新精确路径白名单 `policies/public-export/allowlist.txt` 并通过 CI 检查；白名单不替代内容审查。
+
 ## 开发原则与许可证
 
 环境准备见 [NEW_DEVICE_SETUP.md](NEW_DEVICE_SETUP.md)，产品边界见 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)。

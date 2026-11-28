@@ -1,0 +1,13 @@
+# Require the repository owner to review changes to publication controls.
+# Enable "Require review from Code Owners" in branch protection for this file to be enforced.
+/.github/CODEOWNERS @Fan6512
+/.github/workflows/** @Fan6512
+/.gitignore @Fan6512
+/policies/public-export/** @Fan6512
+/scripts/ci/check-newapi-bundle.py @Fan6512
+/scripts/ci/check-public-export.py @Fan6512
+/scripts/ci/test_public_export.py @Fan6512
+/docs/governance/PUBLIC_EXPORT_POLICY.md @Fan6512
+
+/enforcement/secret/** @Fan6512
+/AGENTS.md @Fan6512

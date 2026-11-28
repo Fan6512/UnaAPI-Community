@@ -1,0 +1,104 @@
+name: encrypted-history-backup
+
+on:
+  push:
+    branches:
+      - governance/public-export-privacy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: encrypted-history-backup
+  cancel-in-progress: true
+
+jobs:
+  backup:
+    if: github.actor == 'Fan6512'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Clone every public branch and fetch the open PR refs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mirror="$RUNNER_TEMP/community-mirror.git"
+          git clone --mirror "https://github.com/$GITHUB_REPOSITORY.git" "$mirror"
+          git -C "$mirror" fetch origin \
+            +refs/pull/1/head:refs/archive/pull/1/head \
+            +refs/pull/1/merge:refs/archive/pull/1/merge
+          git -C "$mirror" fsck --full --no-reflogs
+          git -C "$mirror" show-ref | sort > "$RUNNER_TEMP/refs.txt"
+          git -C "$mirror" bundle create "$RUNNER_TEMP/public-history.bundle" --all
+          git -C "$mirror" bundle verify "$RUNNER_TEMP/public-history.bundle"
+          verify="$RUNNER_TEMP/verify.git"
+          git init --bare "$verify"
+          git -C "$verify" bundle verify "$RUNNER_TEMP/public-history.bundle"
+          git -C "$verify" fetch --quiet "$RUNNER_TEMP/public-history.bundle" '+refs/*:refs/backup/*'
+          git -C "$verify" fsck --full --no-reflogs
+          git -C "$mirror" rev-list --all --count > "$RUNNER_TEMP/commit-count.txt"
+
+      - name: Encrypt backup to the owner's offline RSA public key
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/encrypted-history-backup"
+          mkdir -p "$out"
+          cat > "$RUNNER_TEMP/backup-public.pem" <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA9kS73eRdMruNBjeoNQFP
+          SBBgsNEqSfByXiYczz3zClGGh6trrq+aOMMVKHEBlgREfxZCaKUV8R4Z4I8McU4/
+          D5X0wCZbNFuuSRza/a0zNOiYdQxyYC0iSJUZ5ExWnLSWdL4lVJtkZnTcFpyDkFW2
+          TxKdjOvpUcgv32OT6Tz+Ft+cBclvLqheG2N5x3UwvhHxYQ8HvrYefOXa6kS7nQ6k
+          4Vmp2MylRaDYmQatk/WRccNLzBVzw66FfRc+0Bl1xhr3+wLL2jzxUkjzYvaFJCTf
+          5oIPvcC/Myil3PfqCGmW/34lWfQokds9k/RwStngHAnc0+JGb9DGkkLrIQcddZO8
+          meedt5nygtOflbmnXOTLp0LlSmkF31P+5rJVIv4z+SVzGeZRhnazH4ogsSz5jLxu
+          y/mLtUII+Jen4+dHvzac94JftWr/Lof4GHMQZNDQYxmuVm0BeVeBJihdHOxVlFlY
+          kTO7q2k+SjIlQzjWJDT/mWfGDz31Qib67VJTxfMr3fmPAgMBAAE=
+          -----END PUBLIC KEY-----
+          PEM
+          key="$RUNNER_TEMP/key-material.bin"
+          openssl rand -out "$key" 64
+          enc_key="$(od -An -tx1 -N32 "$key" | tr -d ' \n')"
+          mac_key="$(dd if="$key" bs=1 skip=32 count=32 2>/dev/null | od -An -tx1 | tr -d ' \n')"
+          iv="$(openssl rand -hex 16)"
+          openssl enc -aes-256-ctr -K "$enc_key" -iv "$iv" \
+            -in "$RUNNER_TEMP/public-history.bundle" -out "$out/public-history.bundle.enc"
+          openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/backup-public.pem" \
+            -in "$key" -out "$out/key-material.enc" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+          hmac="$(openssl dgst -sha256 -mac HMAC -macopt "hexkey:$mac_key" \
+            "$out/public-history.bundle.enc" | awk '{print $NF}')"
+          plain_sha="$(sha256sum "$RUNNER_TEMP/public-history.bundle" | awk '{print $1}')"
+          cipher_sha="$(sha256sum "$out/public-history.bundle.enc" | awk '{print $1}')"
+          refs_sha="$(sha256sum "$RUNNER_TEMP/refs.txt" | awk '{print $1}')"
+          commits="$(cat "$RUNNER_TEMP/commit-count.txt")"
+          cp "$RUNNER_TEMP/refs.txt" "$out/refs.txt"
+          export iv hmac plain_sha cipher_sha refs_sha commits
+          python3 - <<'PY'
+          import json, os
+          data = {
+              "format": "encrypted-git-bundle-v1",
+              "cipher": "AES-256-CTR + HMAC-SHA256",
+              "key_wrap": "RSA-OAEP-SHA256",
+              "iv_hex": os.environ["iv"],
+              "bundle_plain_sha256": os.environ["plain_sha"],
+              "bundle_cipher_sha256": os.environ["cipher_sha"],
+              "bundle_hmac_sha256": os.environ["hmac"],
+              "refs_sha256": os.environ["refs_sha"],
+              "reachable_commit_count": int(os.environ["commits"]),
+              "private_key_is_not_in_artifact": True
+          }
+          with open(os.path.join(os.environ["GITHUB_WORKSPACE"], "encrypted-history-backup", "manifest.json"), "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+              f.write("\n")
+          PY
+          rm -f "$RUNNER_TEMP/public-history.bundle" "$key"
+
+      - name: Upload encrypted offline backup
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: encrypted-public-history-backup
+          path: encrypted-history-backup/
+          if-no-files-found: error
+          retention-days: 1

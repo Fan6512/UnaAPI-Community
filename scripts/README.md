@@ -1,18 +1,10 @@
-# Executable foundation
+# Public development and CI scripts
 
-These dependency-free scripts are the V2.1 execution surface:
+This directory contains scripts that support the public source tree.
 
-```text
-python scripts/init.py                 # initialize a project task workspace
-python scripts/ane.py classify "..."   # resolve C/R floors and approvals
-python scripts/ane.py detect            # discover safe test providers
-python scripts/ane.py validate route.json
-python scripts/ane.py task-state TASK   # create shared cross-agent state
-python scripts/ane.py task-read TASK
-python scripts/ane.py task-update TASK state.current verification
-python scripts/self-test.py
-```
+- `scripts/ci/`: CI selectors, resource-test runners, source checks, and public-export policy checks.
+- `scripts/`: focused build, validation, and development helpers used by the repository.
 
-POSIX wrappers with the same names (`self-test.sh`, `init.sh`, `classify.sh`, `detect.sh`, `validate.sh`, `task-state.sh`) are provided for CI and shell users. On Windows, invoke the bundled/project Python executable explicitly.
+Run scripts from a clean checkout and inspect their arguments before use. CI and local development scripts must use synthetic data and disposable resources. Scripts that mutate production systems, access private infrastructure, or require private credentials do not belong in this public repository.
 
-Add `--verify` to `detect` only when you explicitly want the discovered test command run with a five-second timeout. Detection never runs deployment, migration, reset, delete, or other destructive commands. Local hooks are convenience checks; protected CI/deployment gates remain authoritative.
+For file additions and changes, follow [Public Export and Privacy Governance](../docs/governance/PUBLIC_EXPORT_POLICY.md).

@@ -21,6 +21,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  public-export-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Enforce exact public file allowlist
+        run: python3 scripts/ci/check-public-export.py
+      - name: Test public export policy checker
+        run: python3 -m unittest discover -s scripts/ci -p 'test_public_export.py' -v
+
   changes:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
@@ -34,11 +47,13 @@ jobs:
       - run: echo "Run retained application and resource gates"
 
   secret-scan:
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Install pinned Gitleaks
         shell: bash
         run: |
@@ -50,25 +65,153 @@ jobs:
           grep "gitleaks_${version}_linux_x64.tar.gz$" gitleaks-checksums.txt | sha256sum -c -
           tar -xzf "gitleaks_${version}_linux_x64.tar.gz" gitleaks
           ./gitleaks version
-      - name: Scan repository for secrets
+      - name: Scan checked-out source for secrets
         shell: bash
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/gitleaks" detect --source . --no-git --no-banner --redact=100 \
             --config enforcement/secret/gitleaks.example.toml \
-            --report-format json --report-path "$RUNNER_TEMP/gitleaks-report.json" \
+            --report-format json --report-path "$RUNNER_TEMP/gitleaks-source-report.json" \
             --exit-code 1
 
-  p2-maintenance:
-    needs: changes
-    if: needs.changes.outputs.maintenance == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: python3 deploy/business-initial/test_p2_window.py -v
-      - run: python3 deploy/business-initial/test_p2_resume_entry.py -v
-      - run: python3 deploy/business-initial/test_p2_external_probe.py -v
+      - name: Summarize checked-out source findings without secret values
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          path = os.path.join(os.environ["RUNNER_TEMP"], "gitleaks-source-report.json")
+          if not os.path.isfile(path):
+              print("SOURCE_GITLEAKS_SUMMARY: report unavailable")
+              raise SystemExit(0)
+          with open(path, encoding="utf-8") as stream:
+              findings = json.load(stream)
+          for finding in findings:
+              print("SOURCE_GITLEAKS_FINDING: rule={} file={} line={}".format(
+                  finding.get("RuleID", "unknown"),
+                  finding.get("File", "unknown"),
+                  finding.get("StartLine", "unknown"),
+              ))
+          print("SOURCE_GITLEAKS_TOTAL: {}".format(len(findings)))
+          PY
+
+      - name: Normalize and verify nested NewAPI source bundle
+        run: python3 scripts/ci/check-newapi-bundle.py --prepare-to "$RUNNER_TEMP/newapi-bundle-output" --extract-to "$RUNNER_TEMP/newapi-fork-source"
+
+      - name: Encrypt nested source for private review
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$GITHUB_WORKSPACE/nested-source-review"
+          mkdir -p "$out"
+          tar -czf "$RUNNER_TEMP/newapi-fork-source.tar.gz" -C "$RUNNER_TEMP" newapi-fork-source
+          cat > "$RUNNER_TEMP/review-public.pem" <<'PEM'
+          -----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA9kS73eRdMruNBjeoNQFP
+          SBBgsNEqSfByXiYczz3zClGGh6trrq+aOMMVKHEBlgREfxZCaKUV8R4Z4I8McU4/
+          D5X0wCZbNFuuSRza/a0zNOiYdQxyYC0iSJUZ5ExWnLSWdL4lVJtkZnTcFpyDkFW2
+          TxKdjOvpUcgv32OT6Tz+Ft+cBclvLqheG2N5x3UwvhHxYQ8HvrYefOXa6kS7nQ6k
+          4Vmp2MylRaDYmQatk/WRccNLzBVzw66FfRc+0Bl1xhr3+wLL2jzxUkjzYvaFJCTf
+          5oIPvcC/Myil3PfqCGmW/34lWfQokds9k/RwStngHAnc0+JGb9DGkkLrIQcddZO8
+          meedt5nygtOflbmnXOTLp0LlSmkF31P+5rJVIv4z+SVzGeZRhnazH4ogsSz5jLxu
+          y/mLtUII+Jen4+dHvzac94JftWr/Lof4GHMQZNDQYxmuVm0BeVeBJihdHOxVlFlY
+          kTO7q2k+SjIlQzjWJDT/mWfGDz31Qib67VJTxfMr3fmPAgMBAAE=
+          -----END PUBLIC KEY-----
+          PEM
+          key="$RUNNER_TEMP/review-key.bin"
+          openssl rand -out "$key" 64
+          enc_key="$(od -An -tx1 -N32 "$key" | tr -d '[:space:]')"
+          mac_key="$(dd if="$key" bs=1 skip=32 count=32 2>/dev/null | od -An -tx1 | tr -d '[:space:]')"
+          iv="$(openssl rand -hex 16)"
+          openssl enc -aes-256-ctr -K "$enc_key" -iv "$iv" \
+            -in "$RUNNER_TEMP/newapi-fork-source.tar.gz" -out "$out/source.tar.gz.enc"
+          openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/review-public.pem" \
+            -in "$key" -out "$out/key-material.enc" \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+          hmac="$(openssl dgst -sha256 -mac HMAC -macopt "hexkey:$mac_key" \
+            "$out/source.tar.gz.enc" | awk '{print $NF}')"
+          plain_sha="$(sha256sum "$RUNNER_TEMP/newapi-fork-source.tar.gz" | awk '{print $1}')"
+          cipher_sha="$(sha256sum "$out/source.tar.gz.enc" | awk '{print $1}')"
+          export iv hmac plain_sha cipher_sha
+          python3 - <<'PY'
+          import json, os
+          data = {
+              "format": "encrypted-source-review-v1",
+              "cipher": "AES-256-CTR + HMAC-SHA256",
+              "key_wrap": "RSA-OAEP-SHA256",
+              "iv_hex": os.environ["iv"],
+              "source_plain_sha256": os.environ["plain_sha"],
+              "source_cipher_sha256": os.environ["cipher_sha"],
+              "source_hmac_sha256": os.environ["hmac"],
+              "private_key_is_not_in_artifact": True
+          }
+          with open(os.path.join(os.environ["GITHUB_WORKSPACE"], "nested-source-review", "manifest.json"), "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+              f.write(chr(10))
+          PY
+          rm -f "$RUNNER_TEMP/newapi-fork-source.tar.gz" "$key"
+
+      - name: Upload encrypted nested source for private review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: encrypted-nested-source-review
+          path: nested-source-review/
+          if-no-files-found: error
+          retention-days: 1
+      - name: Scan nested NewAPI source for secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/gitleaks" detect --source "$RUNNER_TEMP/newapi-fork-source" --no-git --no-banner --redact=100 \
+            --config enforcement/secret/gitleaks.example.toml \
+            --report-format json --report-path "$RUNNER_TEMP/gitleaks-bundle-report.json" \
+            --exit-code 1
+
+      - name: Summarize nested source findings without secret values
+        if: always()
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os
+          path = os.path.join(os.environ["RUNNER_TEMP"], "gitleaks-bundle-report.json")
+          if not os.path.isfile(path):
+              print("NESTED_GITLEAKS_SUMMARY: report unavailable")
+              raise SystemExit(0)
+          with open(path, encoding="utf-8") as stream:
+              findings = json.load(stream)
+          for finding in findings:
+              import hashlib
+              secret = finding.get("Secret", "")
+              shape = "".join("U" if ch.isupper() else "l" if ch.islower() else "d" if ch.isdigit() else ch for ch in secret)
+              digest = hashlib.sha256(secret.encode("utf-8")).hexdigest()
+              print("NESTED_GITLEAKS_FINDING: rule={} file={} line={} secret_length={} case_shape={} secret_sha256={}".format(
+                  finding.get("RuleID", "unknown"),
+                  finding.get("File", "unknown"),
+                  finding.get("StartLine", "unknown"),
+                  len(secret),
+                  shape[:100],
+                  digest,
+              ))
+          print("NESTED_GITLEAKS_TOTAL: {}".format(len(findings)))
+          PY
+
+      - name: Upload normalized NewAPI bundle handoff
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: normalized-newapi-bundle
+          path: ${{ runner.temp }}/newapi-bundle-output/
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Scan complete Git history for secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/gitleaks" detect --source . --log-opts="--all" --no-banner --redact=100 \
+            --config enforcement/secret/gitleaks.example.toml \
+            --report-format json --report-path "$RUNNER_TEMP/gitleaks-history-report.json" \
+            --exit-code 1
+
       - run: python3 -m unittest discover -s deploy/operations/maintenance -p 'test_*.py' -v
 
   b0a-contract:

@@ -13,3 +13,5 @@
 - 合并、生产部署、迁移、破坏性操作、付费调用和公开发行分别需要负责人授权。
 - 部署使用版本目录与 current 软链接；nginx -t 成功后才能重载。准备备份、迁移验证与回滚。
 - 保留第三方版权、许可证、修改说明和对应源码；不得将第三方许可证当作 UnaAPI 自有代码的分发许可。
+
+- Before pushing any public branch, follow `docs/governance/PUBLIC_EXPORT_POLICY.md`, review the entire candidate for privacy, verify the exact path allowlist and scan source plus independent Git history. Never transfer private data, refs, or credentials into public CI.
