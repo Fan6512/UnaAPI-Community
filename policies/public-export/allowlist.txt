@@ -421,7 +421,7 @@ deploy/monitoring/prometheus/prometheus.gateway-ha.yml
 deploy/monitoring/prometheus/prometheus.yml
 deploy/monitoring/prometheus/tests/unaapi.rules.test.yml
 deploy/monitoring/promtail/promtail.yml
-deploy/nginx-unaapi.com.conf
+deploy/nginx-example.conf
 deploy/openresty/Dockerfile.poc
 deploy/openresty/Dockerfile.production
 deploy/openresty/README.md
