@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - governance/public-export-privacy
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
