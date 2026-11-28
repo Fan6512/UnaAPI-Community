@@ -5,12 +5,21 @@ umask 077
 release_id=${1:?release id required}
 archive=${2:?source archive required}
 commit=${3:?commit required}
-root=/opt/unaapi-business
+root=${UNAAPI_INSTALL_ROOT:-/opt/unaapi-business}
 release_dir="$root/releases/$release_id"
 shared="$root/shared"
 secrets="$shared/secrets"
 lock="$root/deploy.lock"
 project=unaapi-business
+vhost=${UNAAPI_NGINX_VHOST_PATH:-/etc/nginx/conf.d/unaapi.conf}
+website_current=${UNAAPI_WEBSITE_CURRENT:-/var/www/unaapi/current}
+public_origin=${UNAAPI_PUBLIC_ORIGIN:-http://127.0.0.1:8080}
+public_origin=${public_origin%/}
+public_host=${UNAAPI_PUBLIC_HOST:-127.0.0.1}
+[[ "$vhost" == /* && "$vhost" != *".."* ]] || { echo 'UNAAPI_NGINX_VHOST_PATH 必须是安全的绝对路径' >&2; exit 1; }
+[[ "$website_current" == /* && "$website_current" != *".."* ]] || { echo 'UNAAPI_WEBSITE_CURRENT 必须是安全的绝对路径' >&2; exit 1; }
+[[ "$public_host" =~ ^[A-Za-z0-9.-]+$ ]] || { echo 'UNAAPI_PUBLIC_HOST 无效' >&2; exit 1; }
+[[ "$public_origin" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]] || { echo 'UNAAPI_PUBLIC_ORIGIN 无效' >&2; exit 1; }
 
 offline_fail() {
   echo "OFFLINE_RELEASE_STOP: $*" >&2
@@ -393,7 +402,6 @@ fi
 
 newapi_bundle=${4:?NewAPI source bundle required}
 verify_inputs_only=${5:-}
-vhost=/www/server/panel/vhost/nginx/unaapi.com.conf
 bootstrap_email_source=${ADMIN_BOOTSTRAP_EMAIL_FILE:-}
 bootstrap_password_source=${ADMIN_BOOTSTRAP_PASSWORD_FILE:-}
 bootstrap_dir="$release_dir/bootstrap"
@@ -436,7 +444,7 @@ flock -n 9 || { echo '另一个 UnaAPI 发布正在执行' >&2; exit 1; }
 
 [[ ! -e "$release_dir" ]] || { echo '发布目录已存在' >&2; exit 1; }
 
-site_before=$(readlink -f /www/wwwroot/unaapi.com/current 2>/dev/null || true)
+site_before=$(readlink -f "$website_current" 2>/dev/null || true)
 nginx_before=$(systemctl is-active nginx 2>/dev/null || true)
 nginx -t >/dev/null
 previous=$(readlink -f "$root/current" 2>/dev/null || true)
@@ -667,8 +675,8 @@ ADMIN_BOOTSTRAP_EXPECTED=$([[ $bootstrap_requested == 1 ]] && echo true || echo 
 CONSOLE_PORT=13000
 ADMIN_PORT=14000
 # 浏览器经 8080 同源访问，内部容器仍通过 Compose 网络通信。
-CONSOLE_ORIGIN=http://192.0.2.10:8080
-ADMIN_ORIGIN=http://192.0.2.10:8080
+CONSOLE_ORIGIN=$public_origin
+ADMIN_ORIGIN=$public_origin
 WECHAT_LOGIN_ENABLED=$wechat_login_enabled
 NEXT_PUBLIC_WECHAT_LOGIN_ENABLED=$next_public_wechat_login_enabled
 EOF
@@ -763,15 +771,15 @@ curl -fsS http://127.0.0.1:14000/admin/login >/dev/null
 if [[ -f "$vhost" ]]; then
   cp -a "$vhost" "$release_dir/evidence/nginx-before.conf"
 fi
-install -m 0644 deploy/nginx-unaapi.com.conf "$vhost"
+install -m 0644 deploy/nginx-example.conf "$vhost"
 vhost_changed=1
 nginx -t >/dev/null
 systemctl reload nginx
 [[ $(systemctl is-active nginx) == active ]] || { echo 'Nginx 未保持 active' >&2; rollback 1; }
-[[ "$site_before" == $(readlink -f /www/wwwroot/unaapi.com/current 2>/dev/null || true) ]] || { echo '官网 current 被意外修改' >&2; rollback 1; }
+[[ "$site_before" == $(readlink -f "$website_current" 2>/dev/null || true) ]] || { echo '官网 current 被意外修改' >&2; rollback 1; }
 public_status=000
 for _ in $(seq 1 30); do
-  public_status=$(curl -sS -L -o /dev/null -w '%{http_code}' -H 'Host: 192.0.2.10' http://127.0.0.1:8080/admin/ || true)
+  public_status=$(curl -sS -L -o /dev/null -w '%{http_code}' -H "Host: $public_host" "$public_origin/admin/" || true)
   [[ "$public_status" == 200 ]] && break
   sleep 1
 done
@@ -799,7 +807,7 @@ secure_delete "$bootstrap_email_file"
 : > "$bootstrap_password_file"
 chmod 600 "$bootstrap_email_file" "$bootstrap_password_file"
 
-printf '%s\n' "{\"release\":\"$release_id\",\"commit\":\"$commit\",\"website_current\":\"$site_before\",\"nginx_before\":\"$nginx_before\",\"console\":\"127.0.0.1:13000\",\"admin\":\"127.0.0.1:14000\",\"public_admin\":\"http://192.0.2.10:8080/admin\"}" \
+printf '%s\n' "{\"release\":\"$release_id\",\"commit\":\"$commit\",\"website_current\":\"$site_before\",\"nginx_before\":\"$nginx_before\",\"console\":\"127.0.0.1:13000\",\"admin\":\"127.0.0.1:14000\",\"public_admin\":\"$public_origin/admin\"}" \
   > "$release_dir/evidence/deployment.json"
 python3 -m json.tool "$release_dir/evidence/deployment.json" >/dev/null
 sha256sum "$release_dir/COMMIT" "$release_dir/evidence/deployment.json" "$release_dir/evidence/image-ids.txt" "$release_dir/evidence/source-archive.sha256" "$release_dir/evidence/smoke.log" "$release_dir/evidence/smoke-result.json" > "$release_dir/evidence/checksums.sha256"
