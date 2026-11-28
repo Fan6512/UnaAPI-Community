@@ -34,7 +34,7 @@ class MaintenancePageTests(unittest.TestCase):
         self.assertRegex(conf, r"(?m)^error_page 503 /__unaapi_maintenance_503_internal__;$")
         self.assertRegex(conf, r"(?m)^location = /__unaapi_maintenance_503_internal__ \{")
         self.assertIn("    internal;", conf)
-        self.assertIn("    alias /www/sites/unaapi.com/payment-current/unaapi-maintenance-503.html;", conf)
+        self.assertIn("    alias /var/www/unaapi/maintenance/unaapi-maintenance-503.html;", conf)
         self.assertNotIn("proxy_intercept_errors on;", conf)
 
 
