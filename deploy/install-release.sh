@@ -3,19 +3,19 @@ set -Eeuo pipefail
 
 release="${1:?release id is required}"
 archive="${2:-/tmp/unaapi-site-${release}.tar.gz}"
-config="${3:-/tmp/nginx-unaapi.com.conf}"
+config="${3:-/tmp/nginx-unaapi.conf}"
 
-base="/www/wwwroot/unaapi.com"
+base="${UNAAPI_SITE_ROOT:-/var/www/unaapi}"
 release_dir="${base}/releases/${release}"
 current="${base}/current"
-vhost="/www/server/panel/vhost/nginx/unaapi.com.conf"
+vhost="${UNAAPI_NGINX_VHOST_PATH:-/etc/nginx/conf.d/unaapi-site.conf}"
 backup="${vhost}.bak-${release}"
 if [[ -e "${release_dir}" ]]; then
     echo "release already exists: ${release_dir}" >&2
     exit 1
 fi
 
-mkdir -p "${release_dir}" /www/wwwlogs
+mkdir -p "${release_dir}" "${UNAAPI_NGINX_LOG_DIR:-/var/log/nginx}"
 tar -xzf "${archive}" -C "${release_dir}"
 test -f "${release_dir}/index.html"
 test -d "${release_dir}/brands"
