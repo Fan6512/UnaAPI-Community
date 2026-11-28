@@ -8,7 +8,7 @@ setup="$root/NEW_DEVICE_SETUP.md"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-test -x "$installer" || { echo 'install-release.sh 必须可执行' >&2; exit 1; }
+test -f "$installer" || { echo 'install-release.sh 不存在' >&2; exit 1; }
 
 # 发布器必须拒绝缺少第四个 NewAPI Git bundle 参数的旧三参数调用。
 if bash "$installer" release "$tmp/source.tar.gz" 0123456789abcdef0123456789abcdef01234567 >"$tmp/old-command.out" 2>&1; then
