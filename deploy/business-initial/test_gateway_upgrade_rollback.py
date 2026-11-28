@@ -25,7 +25,7 @@ class GatewayRollbackTests(unittest.TestCase):
             vhost = tmp / "nginx.conf"
             vhost.write_text("old vhost", encoding="utf-8")
             source = tmp / "source"
-            for name in ("business-initial/fixture.sh", "business-initial/docker-compose.yml", "openresty/production/docker-compose.runtime.yml", "nginx-unaapi.com.conf"):
+            for name in ("business-initial/fixture.sh", "business-initial/docker-compose.yml", "openresty/production/docker-compose.runtime.yml", "nginx-example.conf"):
                 target = source / "deploy" / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text("candidate", encoding="utf-8")
@@ -35,7 +35,7 @@ class GatewayRollbackTests(unittest.TestCase):
             with tarfile.open(archive, "w:gz") as tar:
                 tar.add(source / "deploy", arcname="deploy")
             script = tmp / "installer.sh"
-            script.write_text(INSTALLER.read_text(encoding="utf-8").replace("root=/opt/unaapi-business", f"root={root}").replace("vhost=/www/server/panel/vhost/nginx/unaapi.com.conf", f"vhost={vhost}"), encoding="utf-8")
+            script.write_text(INSTALLER.read_text(encoding="utf-8"), encoding="utf-8")
             fake = tmp / "bin"
             fake.mkdir()
             commands = {
@@ -75,7 +75,7 @@ if [[ "$SCENARIO" != success && "$*" == *'127.0.0.1:8080/'* ]]; then printf 500;
                 path.write_text(value, encoding="utf-8")
                 path.chmod(0o755)
             trace = tmp / "trace"
-            env = dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}", TRACE=str(trace), SCENARIO=scenario)
+            env = dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}", TRACE=str(trace), SCENARIO=scenario, UNAAPI_INSTALL_ROOT=str(root), UNAAPI_NGINX_VHOST_PATH=str(vhost), UNAAPI_PUBLIC_ORIGIN="http://127.0.0.1:8080", UNAAPI_PUBLIC_HOST="127.0.0.1")
             result = subprocess.run([BASH, str(script), "candidate", str(archive), "0" * 40], env=env, text=True, capture_output=True, timeout=30)
             calls = trace.read_text(encoding="utf-8")
             if scenario == "success":
