@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: encrypted-history-backup
@@ -18,12 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Clone every public branch and fetch the open PR refs
+      - name: Clone every branch and tag and fetch the open PR refs
         shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mirror="$RUNNER_TEMP/community-mirror.git"
-          git clone --mirror "https://github.com/$GITHUB_REPOSITORY.git" "$mirror"
+          git clone --mirror "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$mirror"
           git -C "$mirror" fetch origin \
             +refs/pull/1/head:refs/archive/pull/1/head \
             +refs/pull/1/merge:refs/archive/pull/1/merge
@@ -101,4 +104,4 @@ jobs:
           name: encrypted-public-history-backup
           path: encrypted-history-backup/
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
