@@ -5,10 +5,16 @@ umask 077
 release_id=${1:?release id required}
 archive=${2:?source archive required}
 commit=${3:?commit required}
-root=/opt/unaapi-business
+root=${UNAAPI_INSTALL_ROOT:-/opt/unaapi-business}
 release_dir="$root/releases/$release_id"
 previous=$(readlink -f "$root/current")
-vhost=/www/server/panel/vhost/nginx/unaapi.com.conf
+vhost=${UNAAPI_NGINX_VHOST_PATH:-/etc/nginx/conf.d/unaapi.conf}
+public_origin=${UNAAPI_PUBLIC_ORIGIN:-http://127.0.0.1:8080}
+public_origin=${public_origin%/}
+public_host=${UNAAPI_PUBLIC_HOST:-127.0.0.1}
+[[ "$vhost" == /* && "$vhost" != *".."* ]] || { echo 'UNAAPI_NGINX_VHOST_PATH 必须是安全的绝对路径' >&2; exit 1; }
+[[ "$public_host" =~ ^[A-Za-z0-9.-]+$ ]] || { echo 'UNAAPI_PUBLIC_HOST 无效' >&2; exit 1; }
+[[ "$public_origin" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]] || { echo 'UNAAPI_PUBLIC_ORIGIN 无效' >&2; exit 1; }
 project=unaapi-business
 gateway_project=unaapi-gateway
 vhost_changed=0
@@ -138,7 +144,7 @@ done
 
 cp -a "$vhost" "$release_dir/evidence/nginx-before.conf"
 vhost_changed=1
-install -m 0644 deploy/nginx-unaapi.com.conf "$vhost"
+install -m 0644 deploy/nginx-example.conf "$vhost"
 nginx -t
 systemctl reload nginx
 [[ $(systemctl is-active nginx) == active ]] || { echo 'nginx inactive after reload' >&2; exit 1; }
@@ -146,7 +152,7 @@ systemctl reload nginx
 status=000
 for _ in $(seq 1 30); do
   # 回环探测必须携带备案前公网入口的 Host，避免命中其他默认 vhost。
-  status=$(curl -sS -H 'Host: 192.0.2.10' -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:8080/v1/models || true)
+  status=$(curl -sS -H "Host: $public_host" -o /dev/null -w '%{http_code}' --max-time 3 "$public_origin/v1/models" || true)
   [[ "$status" == 401 ]] && break
   sleep 1
 done
