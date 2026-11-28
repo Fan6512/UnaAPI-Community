@@ -149,7 +149,7 @@ def preflight(host):
     if platform.system() != "Linux" or platform.machine() not in ("x86_64", "amd64"):
         raise ValueError("requires approved Linux amd64 builder")
     if platform.node() != host or any(os.path.lexists(marker) for marker in (
-            "/opt/unaapi-business", "/www/sites/unaapi.com")):
+            "/opt/unaapi-business", "/var/www/unaapi/current")):
         raise ValueError("wrong builder or production marker present")
     if any(os.environ.get(k) for k in ("DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_TLS_VERIFY")):
         raise ValueError("Docker endpoint override forbidden")
