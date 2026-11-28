@@ -23,6 +23,18 @@ bash install-release.sh <release-id> <source-archive> <40-character-commit> <ups
 
 This example is not a complete production procedure. Validate the release artifact, environment, database migration, health checks, and rollback path independently.
 
+## Deployment overrides
+
+The release scripts use generic self-hosting defaults and accept operator-specific values through environment variables:
+
+- `UNAAPI_INSTALL_ROOT`: release and shared-data root (default `/opt/unaapi-business`).
+- `UNAAPI_NGINX_VHOST_PATH`: destination for the Nginx site configuration (default `/etc/nginx/conf.d/unaapi.conf`).
+- `UNAAPI_WEBSITE_CURRENT`: existing website path that must remain untouched (default `/var/www/unaapi/current`).
+- `UNAAPI_PUBLIC_ORIGIN`: browser-facing origin used by the application and local smoke checks (default `http://127.0.0.1:8080`).
+- `UNAAPI_PUBLIC_HOST`: Host header used by local Nginx smoke checks (default `127.0.0.1`).
+
+The generic Nginx example is `deploy/nginx-example.conf`. If you change the website root or Nginx layout, review and adapt that example before deployment. No operator hostname, control-panel path, or production IP is shipped in this template.
+
 ## Security notes
 
 - Never put credentials, private keys, customer data, database dumps, or production logs in Git.
