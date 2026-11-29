@@ -51,15 +51,15 @@ jobs:
           mkdir -p "$out"
           cat > "$RUNNER_TEMP/backup-public.pem" <<'PEM'
           -----BEGIN PUBLIC KEY-----
-          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA9kS73eRdMruNBjeoNQFP
-          SBBgsNEqSfByXiYczz3zClGGh6trrq+aOMMVKHEBlgREfxZCaKUV8R4Z4I8McU4/
-          D5X0wCZbNFuuSRza/a0zNOiYdQxyYC0iSJUZ5ExWnLSWdL4lVJtkZnTcFpyDkFW2
-          TxKdjOvpUcgv32OT6Tz+Ft+cBclvLqheG2N5x3UwvhHxYQ8HvrYefOXa6kS7nQ6k
-          4Vmp2MylRaDYmQatk/WRccNLzBVzw66FfRc+0Bl1xhr3+wLL2jzxUkjzYvaFJCTf
-          5oIPvcC/Myil3PfqCGmW/34lWfQokds9k/RwStngHAnc0+JGb9DGkkLrIQcddZO8
-          meedt5nygtOflbmnXOTLp0LlSmkF31P+5rJVIv4z+SVzGeZRhnazH4ogsSz5jLxu
-          y/mLtUII+Jen4+dHvzac94JftWr/Lof4GHMQZNDQYxmuVm0BeVeBJihdHOxVlFlY
-          kTO7q2k+SjIlQzjWJDT/mWfGDz31Qib67VJTxfMr3fmPAgMBAAE=
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA0fSukPBDqXq+9KYuT/ae
+          vaA+ohDlIqSwMrm7Z542HpfVg6WKVXhIx3U9S+SKaPPkIWnNVQRhfOeXXI08yJKv
+          mqeBScm3rJtpVUV0lsV6N/BmMsKwTfDC8He7xpzuIO2d+rPfsUdGT/9WivVJekMA
+          na5t7RG1qAcqOgSIMzUOJYAeKCWhlkmsGtp7xble0zpUopePsJY4rsXV8ommYCxg
+          aB8ebfq7dyCRhR/E6elCfdkS+OB6Utn9LUOPvZQQlYHzjxeuf73NPsjHysUR1H6H
+          Hzs7xcHXpFR3o2CGdMOhXcpgcOnOuq7i8WgUAko1RmPvUbTMDw4NnRf6J8XmJEav
+          fCIFrKXRPd+rNEG+5bB/6GQI9ScU9niPyY6LUnnUHknpq5KsqgWeJqxg0aL0eGlm
+          y3PhC+JlLfZKfb4ttvptRA8U2N0JJElQZImz6NRsDP/HhWe5BEM5OvNuOv/Icsn5
+          9itaEHDJ7il7rbs+uNud3ZzjIXmJYGNCockxIMtqPAHdAgMBAAE=
           -----END PUBLIC KEY-----
           PEM
           key="$RUNNER_TEMP/key-material.bin"
