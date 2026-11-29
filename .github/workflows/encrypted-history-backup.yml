@@ -3,13 +3,13 @@ name: encrypted-history-backup
 on:
   push:
     branches:
-      - governance/public-export-privacy
-  pull_request:
-    types: [opened, synchronize, reopened]
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: encrypted-history-backup
@@ -21,17 +21,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Clone every branch and tag and fetch the open PR refs
+      - name: Mirror the default branch and release tags
         shell: bash
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           mirror="$RUNNER_TEMP/community-mirror.git"
-          git clone --mirror "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$mirror"
-          git -C "$mirror" fetch origin \
-            +refs/pull/1/head:refs/archive/pull/1/head \
-            +refs/pull/1/merge:refs/archive/pull/1/merge
+          git init --bare "$mirror"
+          git -C "$mirror" remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git -C "$mirror" fetch --prune origin \
+            "+refs/heads/main:refs/heads/main" \
+            "+refs/tags/*:refs/tags/*"
+          git -C "$mirror" symbolic-ref HEAD refs/heads/main
+          if git -C "$mirror" for-each-ref --format='%(refname)' | grep -Eq '^refs/(pull|archive|merge-queue)/'; then
+            echo "refusing to back up non-release refs" >&2
+            exit 1
+          fi
           git -C "$mirror" fsck --full --no-reflogs
           git -C "$mirror" show-ref | sort > "$RUNNER_TEMP/refs.txt"
           git -C "$mirror" bundle create "$RUNNER_TEMP/public-history.bundle" --all

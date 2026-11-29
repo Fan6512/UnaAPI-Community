@@ -4,9 +4,9 @@
 
 This policy governs files admitted to the public repository and every future export from the private UnaAPI repository.
 
-The initial public baseline is commit `e3c9fb7617c526bb2d97ab712b03360d1e264770` (Source Preview, 6 commits, 1,138 tracked files). The public repository has an independent Git history. Do not import the private repository's `.git` directory, branches, tags, reflogs, or commit history.
+The public repository has an independent, sanitized Git history. The admitted inventory is exactly the path list in [allowlist.txt](../../policies/public-export/allowlist.txt); its size and contents change only through reviewed pull requests. Do not import the private repository's `.git` directory, branches, tags, reflogs, or commit history, and do not treat any earlier public export as a baseline to restore.
 
-The exact path inventory is maintained in [allowlist.txt](../../policies/public-export/allowlist.txt). It is intentionally an exact, repository-relative file list: no glob, directory prefix, or implicit inheritance is accepted. Any newly tracked or renamed file requires an explicit allowlist update in the same reviewed change. Deleted paths must be removed.
+The inventory is an exact, repository-relative file list: no glob, directory prefix, or implicit inheritance is accepted. Any newly tracked or renamed file requires an explicit allowlist update in the same reviewed change. Deleted paths must be removed.
 
 ## Non-negotiable rules
 

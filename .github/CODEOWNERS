@@ -8,6 +8,9 @@
 /scripts/ci/check-public-export.py @Fan6512
 /scripts/ci/test_public_export.py @Fan6512
 /docs/governance/PUBLIC_EXPORT_POLICY.md @Fan6512
+/docs/governance/BLACKSMITH_CI.md @Fan6512
+/CONTRIBUTING.md @Fan6512
+/SECURITY.md @Fan6512
 
 /enforcement/secret/** @Fan6512
 /AGENTS.md @Fan6512

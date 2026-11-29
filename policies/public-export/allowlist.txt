@@ -9,11 +9,13 @@
 .github/workflows/sanitize-embedded-newapi-bundle.yml
 .gitignore
 AGENTS.md
+CONTRIBUTING.md
 DEVELOPMENT.md
 LICENSE
 NEW_DEVICE_SETUP.md
 PROJECT_CONTEXT.md
 README.md
+SECURITY.md
 apps/README.md
 apps/admin/.env.example
 apps/admin/__tests__/admin-error-503.test.ts
@@ -504,6 +506,7 @@ docs/design/design-reference.html
 docs/design/fonts/Inter-OFL.txt
 docs/design/fonts/JetBrainsMono-OFL.txt
 docs/frontend.md
+docs/governance/BLACKSMITH_CI.md
 docs/governance/PUBLIC_EXPORT_POLICY.md
 docs/legal/referral/agent-promotion-agreement.md
 docs/legal/referral/marketing-copy.md
