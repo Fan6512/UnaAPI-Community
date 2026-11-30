@@ -26,9 +26,13 @@ It does not automatically cover:
 
 A commercial license for UnaAPI-owned code does not waive or replace obligations attached to these excluded components.
 
+## Project ownership and licensing contact
+
+The project owner and primary commercial-licensing contact is **FAN BINPENG (范宾朋)** (GitHub: [@Fan6512](https://github.com/Fan6512)). For original UnaAPI code authored and owned by FAN BINPENG, he is the intended licensing contact and may grant a separate commercial license only to the extent he holds or controls the necessary rights. This does not claim ownership of NewAPI or NewAPI-derived code, third-party components, or contributions whose rights belong to others. Any future contribution must have its ownership and licensing authority verified before it can be included in a separate commercial license.
+
 ## How to request a commercial license
 
-Contact the repository maintainers through the project owner's GitHub profile: <https://github.com/Fan6512>. Please do not post confidential business details, credentials, or proprietary materials in public issues.
+Start by contacting project owner and licensing contact FAN BINPENG (范宾朋) through GitHub: <https://github.com/Fan6512>. If the profile does not provide an available private contact channel, open a non-confidential issue in this repository requesting a private contact channel. Do not post confidential business details, credentials, or proprietary materials publicly.
 
 A request is not approved until the relevant rights holder(s) have issued and both parties have accepted a separate written agreement that identifies the licensed components, permitted uses, territory, term, fees (if any), and other conditions.
 
@@ -62,8 +66,12 @@ AGPL-3.0-only **并不禁止商业使用**。使用者可以在遵守 AGPL 适�
 
 UnaAPI 自有代码的商业许可，不免除上述排除组件各自附带的许可义务。
 
+## 项目权利主体与授权联系人
+
+项目所有者及商业授权主要联系人为 **FAN BINPENG（范宾朋）**（GitHub：[@Fan6512](https://github.com/Fan6512)）。对于由 FAN BINPENG 本人创作并拥有权利的 UnaAPI 原创代码，由其作为商业授权联系人；其授权范围仅限于本人拥有或已获得明确授权的必要权利。本说明不主张 NewAPI 及其派生代码、第三方组件或其他权利人持有的贡献内容。未来如接收其他贡献，必须先核实其著作权归属及再授权权限，才能决定是否纳入单独商业许可。
+
 ## 商业许可申请方式
 
-请通过项目所有者的 GitHub 主页联系维护方：<https://github.com/Fan6512>。请勿在公开 Issue 中提交商业机密、凭据或专有资料。
+请通过 GitHub 主页联系项目所有者及商业授权联系人 FAN BINPENG（范宾朋）：<https://github.com/Fan6512>。如果主页没有可用的私下联系方式，可先在仓库提交不含机密信息的 Issue，请求获取私下联系渠道。请勿在公开 Issue 中提交商业机密、凭据或专有资料。
 
 只有在相关权利人出具并且双方接受单独的书面协议，明确约定授权组件、允许用途、地域、期限、费用（如有）及其他条件后，商业许可申请才视为获批。
