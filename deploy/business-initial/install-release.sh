@@ -559,7 +559,7 @@ newapi_redis_password=$(cat "$secrets/newapi-redis-password")
 
 mysql_image='docker.m.daocloud.io/library/mysql@sha256:c831a0f11348d402b43d77453e17d770be2eef356615a2823fe0f5a0d6c8b9af'
 redis_image='docker.m.daocloud.io/library/redis@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99'
-go_image='docker.m.daocloud.io/library/golang@sha256:ec3aee34931da53a73bcbfcd7a60a510a65efb101821b1a589ccc489d0b3dbe8'
+go_image='docker.m.daocloud.io/library/golang@sha256:e38b9d87c900de416a12351135e18daa9e477a79faa60fcb108f9b8279b85f8c'
 runtime_image='docker.m.daocloud.io/library/debian@sha256:7b140f374b289a7c2befc338f42ebe6441b7ea838a042bbd5acbfca6ec875818'
 node_image='docker.m.daocloud.io/library/node@sha256:6c74791e557ce11fc957704f6d4fe134a7bc8d6f5ca4403205b2966bd488f6b3'
 business_image="unaapi/business-api-initial:$release_id"
