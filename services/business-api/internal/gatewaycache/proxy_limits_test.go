@@ -94,22 +94,19 @@ func TestRuntimeProxyConfigCarriesSanitizedIdentityToLua(t *testing.T) {
 	}
 	compose := read("openresty/production/docker-compose.runtime.yml")
 	if !strings.Contains(compose, `UNA_GATEWAY_TRUST_PROXY_CLIENT_IP: "true"`) || !strings.Contains(compose, `127.0.0.1:18081:8080`) {
-		t.Fatal("trusted edge topology changed")
+		t.Fatal("trusted loopback gateway topology changed")
 	}
 	if !strings.Contains(read("openresty/nginx.production.conf"), "env UNA_GATEWAY_TRUST_PROXY_CLIENT_IP;") {
 		t.Fatal("nginx strips proxy trust environment")
 	}
-	edge := read("nginx-unaapi.com.conf")
-	start := strings.Index(edge, "location ^~ /v1/ {")
-	if start < 0 {
-		t.Fatal("missing edge route")
-	}
-	end := strings.Index(edge[start:], "\n    }")
-	if end < 0 {
-		t.Fatal("missing edge route end")
-	}
-	route := edge[start : start+end]
-	if !strings.Contains(route, "proxy_set_header X-Real-IP $remote_addr;") || !strings.Contains(route, "proxy_pass http://127.0.0.1:18081;") {
-		t.Fatal("edge must overwrite caller header before trusted loopback hop")
+
+	// The operator-managed edge Nginx virtual host is intentionally excluded
+	// from this public source export. Verify the public OpenResty contract here;
+	// edge header-overwrite behavior remains part of the operator's private deployment checks.
+	gateway := read("openresty/conf.d/unaapi-gateway.production.conf")
+	if !strings.Contains(gateway, "access_by_lua_file /usr/local/openresty/nginx/lua/una_gateway.lua;") ||
+		!strings.Contains(gateway, "proxy_set_header X-Una-User-ID $una_user_id;") ||
+		!strings.Contains(gateway, "proxy_set_header X-Una-API-Key-ID $una_api_key_id;") {
+		t.Fatal("gateway no longer forwards sanitized identity from Lua")
 	}
 }
