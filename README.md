@@ -69,3 +69,5 @@ NewAPI 的上游、Fork 提交、树及制品摘要以 `integrations/new-api/man
 遵循 [AGENTS.md](AGENTS.md)：简单、正确、可维护；使用成熟工具；优先解决根因，保留必要的资金、认证、迁移和安全门禁。
 
 第三方组件的许可证与署名见各组件的许可证文件。UnaAPI-Community 自有代码采用 [AGPL-3.0-only](LICENSE)。第三方组件仍适用各自的许可证、版权声明及对应源码提供义务。
+
+如需与 AGPL 不兼容的专有或闭源使用条款，请在使用前申请单独的书面商业许可；AGPL 仍允许符合其条款的商业使用。申请范围、第三方组件排除项及联系方式见[商业授权说明](docs/governance/COMMERCIAL-LICENSING.md)。
