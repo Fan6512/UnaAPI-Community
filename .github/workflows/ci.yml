@@ -120,17 +120,10 @@ jobs:
           with open(path, encoding="utf-8") as stream:
               findings = json.load(stream)
           for finding in findings:
-              import hashlib
-              secret = finding.get("Secret", "")
-              shape = "".join("U" if ch.isupper() else "l" if ch.islower() else "d" if ch.isdigit() else ch for ch in secret)
-              digest = hashlib.sha256(secret.encode("utf-8")).hexdigest()
-              print("NESTED_GITLEAKS_FINDING: rule={} file={} line={} secret_length={} case_shape={} secret_sha256={}".format(
+              print("NESTED_GITLEAKS_FINDING: rule={} file={} line={}".format(
                   finding.get("RuleID", "unknown"),
                   finding.get("File", "unknown"),
                   finding.get("StartLine", "unknown"),
-                  len(secret),
-                  shape[:100],
-                  digest,
               ))
           print("NESTED_GITLEAKS_TOTAL: {}".format(len(findings)))
           PY
