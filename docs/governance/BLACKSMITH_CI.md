@@ -1,82 +1,88 @@
 # Blacksmith CI readiness
 
-Status: **not enabled; optional future optimization** (checked 2026-11-30).
+Status: **organization connected; repository transfer and runner migration pending** (checked 2026-11-30).
 
-Every job in `.github/workflows/` remains on GitHub-hosted runners. The preferred initial CI path for this project is to retain those runners when the repository becomes public; Blacksmith is not required merely to avoid private-repository Actions quotas.
+## Current verified state
 
-## Recommended default: GitHub-hosted runners after publication
+- GitHub Organization: `Una-CN` exists. The organization page currently shows one member (`Fan6512`) and one existing private repository (`CI-Test`).
+- Blacksmith dashboard: `Una-CN` is visible and the dashboard offers **Migrate to Blacksmith**. This confirms the organization is available in Blacksmith; it does not mean either project repository has been migrated.
+- Project repositories are still owned by the personal account:
+  - `Fan6512/UnaAPI-Community` — public.
+  - `Fan6512/una-seller` — private.
+- Neither target name is present in the currently visible organization repository list.
+- No workflow `runs-on:` value has been changed yet.
 
-GitHub documents standard GitHub-hosted runner usage as **free and unlimited for public repositories**. Therefore, after the owner approves making this repository public, first retry the existing `ubuntu-latest` workflows without changing runner configuration.
+Blacksmith is organization-only; personal repositories cannot use Blacksmith runners. See the [official Quickstart](https://docs.blacksmith.sh/introduction/quickstart).
 
-- If the workflows start and pass, keep GitHub-hosted runners. This avoids an organization transfer, another CI vendor, and additional setup.
-- If they remain blocked, inspect the exact GitHub billing/Actions restriction before choosing an alternative. Public standard-runner use is documented as free; do not assume an old private-repository quota failure will necessarily persist.
-- This statement applies to standard GitHub-hosted runners. Larger runners and artifact/cache storage have separate billing rules.
+## Important GitHub Free organization limitation
 
-Source: [GitHub Actions billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage).
+The selected organization plan is GitHub Free.
 
-## Blacksmith eligibility gate
+GitHub Free for organizations supports protected branches and repository rulesets on **public** repositories, but not on **private** repositories. Private repositories need GitHub Team or GitHub Enterprise Cloud for those protections. See [protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) and [ruleset availability](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
 
-Blacksmith's official [Quickstart](https://docs.blacksmith.sh/introduction/quickstart) states that Blacksmith is limited to GitHub organizations and is not available for personal repositories.
+This affects `una-seller`: transferring it as a private repository into `Una-CN` on GitHub Free removes the ability to enforce protected-branch / required-status-check rules there. PRs and CI can still run, but GitHub will not enforce those private-repository merge gates.
 
-This repository is currently user-owned rather than organization-owned. Therefore:
+Decision required before transferring `una-seller`:
+1. Upgrade `Una-CN` to GitHub Team before transfer (recommended if required CI checks and main-branch protection must remain enforceable); or
+2. Keep `una-seller` private under the personal account and defer Blacksmith for that repo; or
+3. Transfer it to the Free organization and explicitly accept the loss of private-repository branch protections.
 
-- Blacksmith cannot currently be installed for this repository under its present ownership.
-- If the repository stays under the personal account, keep GitHub-hosted runners.
-- To use Blacksmith, the owner must first create or select a GitHub organization and explicitly approve transferring this repository to it. Do not transfer it automatically as part of CI setup.
-- After any transfer, verify repository identity, visibility, collaborators, Actions settings, and the exact repository selected in the Blacksmith GitHub App before changing workflows.
+Do not transfer the private repository until this trade-off is accepted.
 
-Official setup: [Blacksmith Quickstart](https://docs.blacksmith.sh/introduction/quickstart) and [GitHub App administration](https://docs.blacksmith.sh/blacksmith-administration/github-app).
+## Repository transfer sequence
 
-## Blacksmith pricing and OSS eligibility
+1. Transfer public `UnaAPI-Community` from `Fan6512` to `Una-CN`, preserving its public visibility and repository name.
+2. Transfer private `una-seller` only after the GitHub Free vs Team decision above.
+3. Verify the canonical URLs, visibility, default branch, branches/tags, open PRs/issues, releases, Actions settings, secrets/environments, and collaborator access.
+4. Update local clones to the canonical `Una-CN` remotes. GitHub redirects old repository URLs, but canonical remotes avoid relying on redirects.
+5. Review the Blacksmith GitHub App installation's repository access. Grant it access to each repository that will use a `blacksmith-*` runner label; selected-repository access is preferred over all-repository access.
 
-Blacksmith currently documents a free allowance of **3,000 x64 2-vCPU minutes per month per organization**. Higher vCPU sizes consume the allowance proportionally: a 4-vCPU job uses twice the 2-vCPU minutes, and an 8-vCPU job uses four times. Confirm current plan, billing and usage in the Blacksmith dashboard before migration.
+GitHub transfer prerequisites and retained data are documented in [Transferring a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository).
 
-Do not assume eligibility for the Blacksmith OSS program: its published criteria include a permissive OSS license. This repository is licensed AGPL-3.0-only, so the OSS program should not be included in budget assumptions unless Blacksmith confirms eligibility in writing.
+## Blacksmith pricing and runner budget
 
-Sources: [Blacksmith pricing](https://www.blacksmith.sh/pricing), [runner instance types and free-tier accounting](https://docs.blacksmith.sh/blacksmith-runners/overview).
+Blacksmith currently includes **3,000 x64 2-vCPU minutes per month per organization**. All repositories under `Una-CN` share this allowance. Higher vCPU counts consume proportionally more allowance; Windows 2-vCPU minutes consume 2x, and macOS 6-vCPU minutes consume 20x x64 2-vCPU minutes. Usage beyond the free allowance is billed under Blacksmith's pricing.
 
-## Runner mapping (proposal only)
+Sources: [Blacksmith pricing](https://www.blacksmith.sh/pricing) and [runner instance types / free-tier accounting](https://docs.blacksmith.sh/blacksmith-runners/overview).
 
-Blacksmith currently lists Ubuntu 24.04 and 26.04 runner families. Ubuntu 22.04 is marked deprecated. If Blacksmith becomes eligible and is selected, start with Ubuntu 24.04 for conservative compatibility with existing Linux CI; consider 26.04 only after compatibility checks.
+## Current workflow inventory
 
-| Job | Current | Proposed after eligibility and smoke tests |
+### UnaAPI-Community
+
+- `.github/workflows/ci.yml`: 9 Ubuntu jobs.
+- `.github/workflows/codeql.yml`: 1 Ubuntu job.
+- `.github/workflows/encrypted-history-backup.yml`: 1 Ubuntu job.
+- CI includes MySQL 8.4 and Redis 7 service-container jobs. These must receive a dedicated smoke run before their runner is switched.
+
+### una-seller
+
+- `.github/workflows/ci.yml`: 4 Ubuntu jobs; the Go backend job uses PostgreSQL 17 as a service container.
+- `.github/workflows/windows-desktop.yml`: 2 Ubuntu jobs and 1 Windows job.
+- The Windows job builds/packages the desktop app. Blacksmith Windows runners are currently Public Beta, so keep this job on `windows-latest` until a separate manual smoke run proves compatibility.
+
+## Runner mapping and staged migration
+
+Use the stable Ubuntu 24.04 image initially to minimize OS changes from the current workflows:
+
+| Current runner | Initial Blacksmith runner | Notes |
 | --- | --- | --- |
-| `public-export-policy` | `ubuntu-latest` | `blacksmith-2vcpu-ubuntu-2404` |
-| `changes` | `ubuntu-latest` | `blacksmith-2vcpu-ubuntu-2404` |
-| `secret-scan` | `ubuntu-latest` | `blacksmith-4vcpu-ubuntu-2404` |
-| `b0a-contract` | `ubuntu-latest` | `blacksmith-2vcpu-ubuntu-2404` |
-| `frontend` | `ubuntu-latest` | `blacksmith-4vcpu-ubuntu-2404` |
-| `business-api` | `ubuntu-latest` | `blacksmith-4vcpu-ubuntu-2404` |
-| `mysql-resource-tests` | `ubuntu-latest` | `blacksmith-4vcpu-ubuntu-2404` |
-| `redis-resource-tests` | `ubuntu-latest` | `blacksmith-4vcpu-ubuntu-2404` |
-| `observability` | `ubuntu-latest` | `blacksmith-4vcpu-ubuntu-2404` |
+| `ubuntu-latest` | `blacksmith-2vcpu-ubuntu-2404` | Start with one low-risk job; migrate others after verification |
+| `ubuntu-latest` (resource-heavy) | `blacksmith-4vcpu-ubuntu-2404` | Use only where the 2-vCPU runner is insufficient |
+| `windows-latest` | `blacksmith-2vcpu-windows-2025` | Public Beta; separate smoke test first |
 
-The mapping is a starting point, not a performance guarantee. Confirm the exact runner labels in the Blacksmith dashboard before use. The MySQL and Redis jobs use service containers; validate Docker daemon availability and service startup in a dedicated smoke run before migrating those jobs.
+Blacksmith Quickstart currently shows `blacksmith-2vcpu-ubuntu-2604` as its default Ubuntu mapping; the runner catalog also lists Ubuntu 24.04 and 26.04. Use 24.04 for the first migration to avoid silently changing the OS baseline, and confirm the exact labels in the dashboard before editing workflows.
 
-Runner reference: [Blacksmith instance types](https://docs.blacksmith.sh/blacksmith-runners/overview).
+Suggested order:
+1. After transfer, verify Blacksmith app access to the target repository.
+2. For each repo, migrate only one low-risk Ubuntu job first (for example, `Changed Files` in una-seller or `public-export-policy` in UnaAPI-Community).
+3. Verify checkout, expected commit SHA, logs, artifacts, and workflow result.
+4. Migrate remaining simple Ubuntu jobs.
+5. Test PostgreSQL 17, MySQL 8.4, and Redis 7 service-container jobs separately.
+6. Keep the Windows desktop packaging job on GitHub-hosted `windows-latest` until the Blacksmith Windows Public Beta smoke test passes.
+7. Run one complete CI workflow and one PR on each repository; record runner labels, run IDs, duration, and Blacksmith usage.
 
-## Credentials and permissions
-
-- No Blacksmith token, API key, personal access token, SSH key, or deploy key belongs in this repository.
-- Install the Blacksmith GitHub App only after the repository is organization-owned; grant it access to this repository only.
-- Keep using the automatic `GITHUB_TOKEN` with the existing least-privilege `permissions:` blocks.
-- Do not add a `BLACKSMITH_*` secret or a self-hosted runner registration token.
-- If another repository is later configured with a `blacksmith-*` runner label, ensure the Blacksmith App also has access to that repository; otherwise jobs may be queued or routed incorrectly.
-
-## Migration steps
-
-1. After public release, run the existing `workflow_dispatch` and one PR using the unchanged `ubuntu-latest` runners.
-2. If all jobs start and pass, retain GitHub-hosted runners and close the Blacksmith migration item.
-3. If the owner wants Blacksmith for performance or observability, decide whether to keep the personal repository or explicitly transfer it to an organization. Transfer is an owner decision, not routine CI setup.
-4. If transferred, verify the transfer and install the Blacksmith GitHub App with access limited to this repository.
-5. Confirm the organization's plan, remaining free minutes, and current runner labels.
-6. Change only `public-export-policy` to `blacksmith-2vcpu-ubuntu-2404` for the first smoke test. Keep every step and pinned action SHA unchanged.
-7. Verify the job starts, checks out the expected commit, and completes successfully.
-8. Migrate remaining jobs one at a time. Test Docker/service containers separately before moving MySQL and Redis jobs.
-9. Run one complete `workflow_dispatch` and one pull request through the new runners; record runner labels, run IDs, usage, and results in the governance ledger.
+Blacksmith's GitHub App has permissions for Actions, code, pull requests, workflows, and organization self-hosted runners so its migration wizard can create workflow PRs. It does not directly access organization or repository secrets. See [Blacksmith security](https://www.blacksmith.sh/security).
 
 ## Rollback
 
-Change affected `runs-on:` values back to `ubuntu-latest` and rerun the failed jobs. No data migration or credential rotation is required.
-
-If the organization transfer is not approved or Blacksmith eligibility cannot be confirmed, do not change repository ownership or workflow runners. Keep GitHub-hosted runners and investigate any remaining GitHub billing or Actions restriction directly.
+For any migrated job, change its `runs-on:` value back to `ubuntu-latest` (or `windows-latest`) and rerun the failed job. No data migration or credential rotation is required.
