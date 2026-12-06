@@ -7,15 +7,15 @@ require (
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/gin-gonic/gin v1.12.0
 	github.com/go-pay/gopay v1.5.123
-	github.com/go-sql-driver/mysql v1.10.2
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/go-sql-driver/mysql v1.11.0
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/pquerna/otp v1.5.0
-	github.com/redis/go-redis/v9 v9.24.0
-	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.221
+	github.com/redis/go-redis/v9 v9.24.1
+	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/common v1.3.227
 	github.com/tencentcloud/tencentcloud-sdk-go/tencentcloud/ses v1.3.136
-	github.com/yuin/gopher-lua v1.1.1
+	github.com/yuin/gopher-lua v1.1.2
 	golang.org/x/crypto v0.59.0
-	golang.org/x/net v0.62.0
+	golang.org/x/net v0.63.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
